@@ -1,0 +1,12 @@
+[
+  {"id":"kb-001","file":"01-account-access.md","title":"新成员如何申请研发平台权限","summary":"说明账号开通、项目权限与生产发布权限的申请边界。","category":"账号权限","tags":["账号","权限申请","入职"]},
+  {"id":"kb-002","file":"02-permission-denied.md","title":"出现 ACCESS_DENIED 时如何排查","summary":"区分登录失效、项目角色不足与生产环境未授权三种情况。","category":"账号权限","tags":["ACCESS_DENIED","权限","排查"]},
+  {"id":"kb-003","file":"03-test-environment.md","title":"测试环境的申请与到期续期","summary":"测试环境默认保留 7 天，介绍申请、续期及过期后的处理流程。","category":"环境管理","tags":["测试环境","续期","ENV_EXPIRED"]},
+  {"id":"kb-004","file":"04-environment-config.md","title":"测试与生产环境配置如何隔离","summary":"核对环境标识、配置版本与密钥引用，避免将测试配置用于生产。","category":"环境管理","tags":["配置","环境隔离","密钥"]},
+  {"id":"kb-005","file":"05-build-failure.md","title":"构建失败：依赖安装与锁文件问题","summary":"从构建阶段和首条错误入手，排查依赖源、锁文件及运行时版本。","category":"构建发布","tags":["构建失败","LOCKFILE_MISMATCH","依赖"]},
+  {"id":"kb-006","file":"06-release-process.md","title":"生产发布前需要完成哪些检查","summary":"覆盖变更审批、制品一致性、灰度验证和发布完成后的观察。","category":"构建发布","tags":["生产发布","审批","灰度"]},
+  {"id":"kb-007","file":"07-rollback.md","title":"发布后异常：回滚申请与验证","summary":"说明异常取证、回滚审批、历史制品选择和回滚后的验证边界。","category":"构建发布","tags":["回滚","故障","制品"]},
+  {"id":"kb-008","file":"08-log-search.md","title":"如何通过 request_id 查询请求日志","summary":"按环境、服务、时间范围和请求编号定位日志，避免记录敏感信息。","category":"问题排查","tags":["日志","request_id","排查"]},
+  {"id":"kb-009","file":"09-api-errors.md","title":"接口出现 429 或 504 时如何处理","summary":"区分请求限流与上游超时，说明重试、幂等及转人工条件。","category":"问题排查","tags":["429","504","API"]},
+  {"id":"kb-010","file":"10-support-ticket.md","title":"问题无法解决时如何提交支持工单","summary":"整理可复现步骤、已尝试操作和脱敏证据，减少反复补充信息。","category":"问题排查","tags":["工单","转人工","复现"]}
+]

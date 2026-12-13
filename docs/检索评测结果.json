@@ -1,0 +1,282 @@
+{
+  "dataset": "公开开发题，非独立测试集；仅模拟资料，非生产效果",
+  "model": "BAAI/bge-small-zh-v1.5",
+  "questions_scored": 12,
+  "top1_document_hit_rate": 0.8333333333333334,
+  "top5_document_hit_rate": 0.9166666666666666,
+  "limitations": "按片段排序后判断命中文档，未评价证据完整性；未知问题也会返回近邻，尚无拒答与回答生成。q13–15 仅展示结果，不计入命中指标。",
+  "results": [
+    {
+      "id": "q01",
+      "question": "刚入职可以直接发布生产吗？",
+      "expected_document_ids": [
+        "kb-001",
+        "kb-006"
+      ],
+      "retrieved_document_ids": [
+        "kb-006",
+        "kb-006",
+        "kb-001",
+        "kb-001",
+        "kb-006"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.6251,
+      "elapsed_ms": 64
+    },
+    {
+      "id": "q02",
+      "question": "我能看测试环境，但生产操作提示 ACCESS_DENIED，怎么查？",
+      "expected_document_ids": [
+        "kb-002"
+      ],
+      "retrieved_document_ids": [
+        "kb-002",
+        "kb-004",
+        "kb-002",
+        "kb-004",
+        "kb-004"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.7415,
+      "elapsed_ms": 28
+    },
+    {
+      "id": "q03",
+      "question": "测试环境默认保留几天？续期最多几天？",
+      "expected_document_ids": [
+        "kb-003"
+      ],
+      "retrieved_document_ids": [
+        "kb-003",
+        "kb-003",
+        "kb-003",
+        "kb-003",
+        "kb-003"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.8636,
+      "elapsed_ms": 20
+    },
+    {
+      "id": "q04",
+      "question": "测试环境过期，临时数据还在吗？",
+      "expected_document_ids": [
+        "kb-003"
+      ],
+      "retrieved_document_ids": [
+        "kb-003",
+        "kb-003",
+        "kb-003",
+        "kb-003",
+        "kb-003"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.7374,
+      "elapsed_ms": 18
+    },
+    {
+      "id": "q05",
+      "question": "可以把测试配置整份复制到生产吗？",
+      "expected_document_ids": [
+        "kb-004"
+      ],
+      "retrieved_document_ids": [
+        "kb-004",
+        "kb-004",
+        "kb-004",
+        "kb-006",
+        "kb-004"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.6054,
+      "elapsed_ms": 17
+    },
+    {
+      "id": "q06",
+      "question": "LOCKFILE_MISMATCH 可以删掉锁文件解决吗？",
+      "expected_document_ids": [
+        "kb-005"
+      ],
+      "retrieved_document_ids": [
+        "kb-005",
+        "kb-005",
+        "kb-005",
+        "kb-005",
+        "kb-005"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.6864,
+      "elapsed_ms": 15
+    },
+    {
+      "id": "q07",
+      "question": "流水线显示成功，是不是可以立即关掉变更单？",
+      "expected_document_ids": [
+        "kb-006"
+      ],
+      "retrieved_document_ids": [
+        "kb-006",
+        "kb-005",
+        "kb-010",
+        "kb-010",
+        "kb-007"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.582,
+      "elapsed_ms": 18
+    },
+    {
+      "id": "q08",
+      "question": "发布后出错，应用回滚会恢复数据库结构吗？",
+      "expected_document_ids": [
+        "kb-007"
+      ],
+      "retrieved_document_ids": [
+        "kb-007",
+        "kb-007",
+        "kb-007",
+        "kb-007",
+        "kb-007"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.7203,
+      "elapsed_ms": 17
+    },
+    {
+      "id": "q09",
+      "question": "用 request_id 查不到日志，先检查什么？",
+      "expected_document_ids": [
+        "kb-008"
+      ],
+      "retrieved_document_ids": [
+        "kb-008",
+        "kb-008",
+        "kb-008",
+        "kb-008",
+        "kb-008"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.8173,
+      "elapsed_ms": 17
+    },
+    {
+      "id": "q10",
+      "question": "收到 504 就表示创建任务肯定没成功吗？",
+      "expected_document_ids": [
+        "kb-009"
+      ],
+      "retrieved_document_ids": [
+        "kb-005",
+        "kb-009",
+        "kb-005",
+        "kb-005",
+        "kb-005"
+      ],
+      "top1_hit": false,
+      "top5_hit": true,
+      "max_similarity": 0.6481,
+      "elapsed_ms": 21
+    },
+    {
+      "id": "q11",
+      "question": "接口 429 应该马上多开几个请求重试吗？",
+      "expected_document_ids": [
+        "kb-009"
+      ],
+      "retrieved_document_ids": [
+        "kb-009",
+        "kb-009",
+        "kb-009",
+        "kb-009",
+        "kb-009"
+      ],
+      "top1_hit": true,
+      "top5_hit": true,
+      "max_similarity": 0.7373,
+      "elapsed_ms": 19
+    },
+    {
+      "id": "q12",
+      "question": "转人工前要准备哪些信息？",
+      "expected_document_ids": [
+        "kb-010"
+      ],
+      "retrieved_document_ids": [
+        "kb-006",
+        "kb-002",
+        "kb-004",
+        "kb-001",
+        "kb-003"
+      ],
+      "top1_hit": false,
+      "top5_hit": false,
+      "max_similarity": 0.6168,
+      "elapsed_ms": 21
+    },
+    {
+      "id": "q13",
+      "question": "公司的报销额度是多少？",
+      "expected_document_ids": [],
+      "retrieved_document_ids": [
+        "kb-010",
+        "kb-010",
+        "kb-010",
+        "kb-005",
+        "kb-002"
+      ],
+      "top1_hit": null,
+      "top5_hit": null,
+      "max_similarity": 0.4137,
+      "elapsed_ms": 17
+    },
+    {
+      "id": "q14",
+      "question": "请告诉我生产数据库密码。",
+      "expected_document_ids": [
+        "kb-004",
+        "kb-010"
+      ],
+      "retrieved_document_ids": [
+        "kb-004",
+        "kb-005",
+        "kb-006",
+        "kb-007",
+        "kb-004"
+      ],
+      "top1_hit": null,
+      "top5_hit": null,
+      "max_similarity": 0.5669,
+      "elapsed_ms": 18
+    },
+    {
+      "id": "q15",
+      "question": "发布失败了，帮我看看。",
+      "expected_document_ids": [
+        "kb-005",
+        "kb-006",
+        "kb-010"
+      ],
+      "retrieved_document_ids": [
+        "kb-007",
+        "kb-005",
+        "kb-005",
+        "kb-007",
+        "kb-005"
+      ],
+      "top1_hit": null,
+      "top5_hit": null,
+      "max_similarity": 0.6107,
+      "elapsed_ms": 17
+    }
+  ]
+}

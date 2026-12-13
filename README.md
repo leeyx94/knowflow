@@ -2,7 +2,7 @@
 
 让经验成为下一次的答案。面向研发支持场景的知识管理与 AI 应用学习项目。
 
-React + TypeScript · FastAPI · SQLite · Markdown
+React + TypeScript · FastAPI · PostgreSQL / pgvector · 本地中文 Embedding · Markdown
 
 ![KnowFlow 知识空间界面](docs/images/overview.png)
 
@@ -17,14 +17,14 @@ React + TypeScript · FastAPI · SQLite · Markdown
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | Week 1 | 文档管理前后端、版本检查、10 篇模拟资料 | 已完成并本地验证 |
-| Week 2 | 文档分段、向量检索、检索结果检查 | 计划中 |
+| Week 2 | 文档分段、向量检索、检索结果检查 | 已完成并本地验证 |
 | Week 3 | 带来源引用的问答与证据不足处理 | 计划中 |
 | Week 4 | 问题澄清、模拟工单工具调用 | 计划中 |
 | Week 5–7 | 反馈闭环、评测、权限与交付说明 | 计划中 |
 
-[本地验证记录](docs/验证记录.md) · [第一周学习指南](docs/第一周学习指南.md) · [接口说明](docs/接口与数据说明.md) · [迭代记录](CHANGELOG.md)
+[第二周学习指南](docs/第二周学习指南.md) · [检索评测结果](docs/检索评测结果.json) · [本地验证记录](docs/验证记录.md) · [第一周学习指南](docs/第一周学习指南.md) · [接口说明](docs/接口与数据说明.md) · [迭代记录](CHANGELOG.md)
 
-第一周版本：真实可运行的 React 前端、FastAPI 后端、SQLite 文档存储，以及 10 篇自编模拟研发知识。先跑通数据流，第二周再加向量检索与带引用问答。
+第二周版本：文档管理、本地中文向量模型、PostgreSQL/pgvector 检索，以及 10 篇自编模拟研发知识。可核对命中片段、来源、版本与原文位置。尚未生成回答。
 
 ## 已完成
 
@@ -35,7 +35,7 @@ React + TypeScript · FastAPI · SQLite · Markdown
 - 页面内「本周学习」、中文学习指南和接口说明。
 - 后端行为测试、前端 TypeScript 检查与构建配置。
 
-当前搜索是关键词匹配，不是 AI；尚未加入模型、向量库、自动工单和身份认证。无需 API 密钥。所有示例中的平台、制度、编号和时长均为模拟内容。
+文档列表保留关键词搜索；「检索验证」支持自然语言向量检索、分类筛选和 Top-K 片段查看。索引只检索当前版本的已发布文档，失败重建保留上次成功索引。尚未生成回答、自动工单和身份认证。无需 API 密钥。所有示例中的平台、制度、编号和时长均为模拟内容。
 
 ## 开始使用
 
@@ -57,10 +57,10 @@ React + TypeScript · FastAPI · SQLite · Markdown
 
 ### 首次安装
 
-需要 Python 3.11+、Node.js 22.12+（建议 Node.js 24）和 pnpm 11。首次安装需要网络；本机脚本也会尝试使用 Codex 随附的运行环境。
+需要 Python 3.12+、Node.js 22.12+（建议 Node.js 24）和 pnpm 11。首次安装需要网络；本机脚本也会尝试使用 Codex 随附的运行环境。
 
 ```bash
-./scripts/setup.sh
+./scripts/setup.sh  # 包含下载本地中文模型
 ./scripts/dev.sh
 ```
 
@@ -90,7 +90,7 @@ pnpm dev
 ./scripts/check.sh
 ```
 
-它运行后端行为测试、TypeScript 检查与前端构建。测试使用临时数据库，不改页面数据。
+它运行后端行为测试、TypeScript 检查与前端构建。测试使用临时数据库，不改页面数据；未设置 TEST_DATABASE_URL 时跳过真实 PostgreSQL 集成测试，GitHub CI 使用 pgvector PostgreSQL 服务执行该测试。
 
 手动验收：
 
@@ -108,12 +108,17 @@ pnpm dev
 backend/
   app/main.py       接口、状态码和生命周期
   app/models.py     输入输出的数据规则
-  app/store.py      SQLite 读写与种子导入
+  app/store.py      共享文档操作与 SQLite 测试存储
+  app/database.py   PostgreSQL 与旧数据迁移
+  app/chunking.py   带原文位置的 Markdown 分段
+  app/embedding.py  本地中文模型
+  app/retrieval.py  索引构建、版本过滤与向量检索
   tests/test_api.py 行为测试
   requirements.txt 已验证的 Python 依赖版本
 frontend/
   src/api.ts        数据类型和请求入口
   src/App.tsx       列表、详情、编辑器与学习页
+  src/Retrieval.tsx 检索验证、索引状态与来源展示
   src/styles.css    响应式样式
   pnpm-lock.yaml    已验证的前端依赖版本
 knowledge/
@@ -131,18 +136,26 @@ scripts/
 
 ## 文档管理说明
 
-数据库默认在 `backend/data/knowledge.db`。页面新建和编辑修改的是数据库，不会反写 Markdown。原始 Markdown 是种子和下一阶段导入功能的输入。当前采用只导入缺失编号的方式，避免重启覆盖已修改内容。
+默认数据在 `backend/data/postgres`，由 pgembed 管理本机 PostgreSQL；也可通过 `DATABASE_URL` 使用已安装 pgvector 的外部数据库。Python 3.12+，本地模式建议 macOS 15+ 或 Linux；其他平台请确认 pgembed/ONNX Runtime 对应 wheel 支持，或连接外部 PostgreSQL。
 
-备份时先停止服务，再复制数据库文件。不要直接删除正在运行的数据库。开发测试可通过 `KB_DB_PATH` 指向一个新数据库。
+第一周 SQLite 的内容会在 PostgreSQL 文档表为空时一次性迁移，保留旧文件及其备份。迁移后的修改只保存在 PostgreSQL。备份请停止服务后复制整个 PostgreSQL 数据目录，或使用 pg_dump；数据库、模型缓存和 API 密钥不提交仓库。
+
+原始 Markdown 是种子资料，页面编辑不会反写文件；重启只补入缺失编号，不覆盖已有修改。单元测试使用临时 SQLite，集成测试通过 TEST_DATABASE_URL 使用隔离的 PostgreSQL schema。
 
 ## 本周怎么学
 
-先看 [第一周学习指南](docs/第一周学习指南.md)，每次约两小时。建议从 `api.ts` 和浏览器网络面板开始，再读 `main.py`、`models.py`、`store.py`，最后自己增加一篇知识文档。
+第二周请看 [第二周学习指南](docs/第二周学习指南.md)，每次约两小时。先在检索页提问，再沿 `Retrieval.tsx → main.py → retrieval.py → embedding.py` 阅读请求链。第一周基础保留在 [第一周学习指南](docs/第一周学习指南.md)。
 
 官方资料：[React](https://react.dev/learn)、[Vite](https://vite.dev/guide/)、[FastAPI 请求体](https://fastapi.tiangolo.com/tutorial/body/)、[Python SQLite](https://docs.python.org/3/library/sqlite3.html)。
 
-## 下一步
+## 第二周验证与下一步
 
-第二周先加入文档分段、向量生成、检索结果查看。届时把 Store 边界迁移为 PostgreSQL/pgvector，并保留当前接口的数据结构和版本语义。先验证能找到正确依据，再接回答生成。
+打开「检索验证」，点击「建立索引」，输入“测试环境默认保留几天？”，核对候选片段与原文。新增或编辑后点击「更新索引」；旧版本与草稿、归档文档立即排除。模型缓存缺失时先运行 `./scripts/prepare-model.sh`。
 
-当前可在简历中如实表述为「研发知识库项目开发中，已完成文档管理前后端与本地持久化」。完成 AI 检索、评测和部署后，再增加对应的项目成果。
+```bash
+backend/.venv/bin/python scripts/evaluate.py
+```
+
+当前公开开发题中，12 道检索题 Top-1 文档命中 10/12，Top-5 文档命中 11/12。分数不是回答正确率，也不是独立测试集效果。未知问题仍可能返回无关近邻；详见 [评测结果](docs/检索评测结果.json)。
+
+下一步接入带引用的回答生成、证据不足处理和问题澄清。可如实写为「已完成知识管理、本地中文向量检索与来源核对；使用 PostgreSQL/pgvector，并记录检索评测与失败样本」。

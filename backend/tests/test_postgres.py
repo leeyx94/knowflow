@@ -42,8 +42,14 @@ def test_real_postgres_migration_crud_and_vector_transactions(tmp_path, monkeypa
             client.post('/api/retrieval/index')
             before = wait_index(client)
             assert before['state'] == 'ready' and before['indexed_documents'] == 11
-            hits = client.post('/api/retrieval/search', json={'query': '测试', 'category': '问题排查'}).json()['items']
+            search_result = client.post('/api/retrieval/search', json={'query': '测试', 'category': '问题排查'}).json()
+            hits = search_result['items']
             assert hits and all(h['category'] == '问题排查' and abs(h['score'] - 1) < .00001 for h in hits)
+            feedback_input = {'search_id': search_result['search_id'], 'helpful': False, 'comment': '集成测试反馈'}
+            saved = client.post('/api/feedback', json=feedback_input).json()
+            repeated = client.post('/api/feedback', json=feedback_input).json()
+            assert repeated['id'] == saved['id'] and repeated['search']['items'] == hits
+            assert client.get('/api/feedback', params={'helpful': False}).json()['total'] == 1
             # 生成数量正确但维度错误：必须回滚 DELETE，保留原索引。
             model.dimensions = 4
             client.post('/api/retrieval/index')
@@ -52,6 +58,12 @@ def test_real_postgres_migration_crud_and_vector_transactions(tmp_path, monkeypa
             model.dimensions = 3
             client.put('/api/documents/' + doc['id'], json={**payload(status='archived'), 'expected_version': 2})
             assert client.get('/api/documents/' + doc['id'] + '/chunks').json()['items'] == []
+        # 新建应用实例，验证反馈不依赖原进程内存。
+        reopened = create_app(tmp_path / 'old.db', KNOWLEDGE, FakeEmbedding(), postgres=True)
+        with TestClient(reopened) as again:
+            records = again.get('/api/feedback').json()
+            assert records['total'] == 1 and records['items'][0]['id'] == saved['id']
+            assert records['items'][0]['search']['items'] == hits
         assert (tmp_path / 'old.week1-backup.db').exists()
         with sqlite3.connect(tmp_path / 'old.db') as db:
             assert db.execute('SELECT version FROM documents WHERE id=?', (doc['id'],)).fetchone()[0] == 1

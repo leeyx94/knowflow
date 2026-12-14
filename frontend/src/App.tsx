@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Retrieval } from './Retrieval'
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, FileText, FolderOpen, GraduationCap, Layers, LoaderCircle, Pencil, Plus, Search, Sparkles, X } from 'lucide-react'
+import { FeedbackInbox } from './FeedbackInbox'
+import { Evaluation, type EvaluationReport } from './Evaluation'
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, FlaskConical, FileText, MessageSquare, FolderOpen, GraduationCap, Layers, LoaderCircle, Pencil, Plus, Search, Sparkles, X } from 'lucide-react'
 import { request, type DocumentInput, type DocumentSummary, type KnowledgeDocument, type Stats, type Status } from './api'
 
 const statusNames: Record<Status, string> = { published: '已发布', draft: '草稿', archived: '已归档' }
@@ -60,12 +62,13 @@ function Learning() {
   return <div className="learning-page"><div className="eyebrow">WEEK 01 / 从页面到数据库</div><h1>先走通一条真实链路。</h1><p className="lead">你已经会做前端。这周，把一次点击背后的请求、校验和数据存储串起来。</p>
     <div className="flow"><span>页面</span><ChevronRight size={16}/><span>接口</span><ChevronRight size={16}/><span>校验</span><ChevronRight size={16}/><span>数据库</span><ChevronRight size={16}/><span>页面更新</span></div>
     <div className="lesson-grid">{steps.map(([title, description, topics], index) => <article className="lesson" key={title}><span className="lesson-number">0{index + 1}</span><h2>{title}</h2><p>{description}</p><div className="lesson-topics">{topics}</div></article>)}</div>
-    <div className="notice"><Search size={20}/><div><strong>第二周：从问题找到原文</strong><p>前往“检索验证”，建立索引 → 自然语言检索 → 查看片段 → 核对原文。学习分段、Embedding、余弦相似度、Top-K 与索引版本更新。</p></div></div><br/><div className="notice"><GraduationCap size={20}/><div><strong>本周验收</strong><p>独立新增一篇知识文档，能解释它如何从表单保存到数据库，再出现在列表中。</p></div><a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer" className="text-link">打开接口说明 <ArrowUpRight size={15}/></a></div>
+    <div className="notice"><FlaskConical size={20}/><div><strong>新增：混合检索与效果对比</strong><p>先在“检索验证”切换纯向量与混合检索，再到“检索评测”运行同题对比。检查改善、退步及仍未命中的问题，并展开核对两种结果。</p></div></div><br/><div className="notice"><Search size={20}/><div><strong>第二周：从问题找到原文</strong><p>前往“检索验证”，建立索引 → 自然语言检索 → 查看片段 → 核对原文。学习分段、Embedding、余弦相似度、Top-K 与索引版本更新。</p></div></div><br/><div className="notice"><GraduationCap size={20}/><div><strong>本周验收</strong><p>独立新增一篇知识文档，能解释它如何从表单保存到数据库，再出现在列表中。</p></div><a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer" className="text-link">打开接口说明 <ArrowUpRight size={15}/></a></div>
   </div>
 }
 
 export default function App() {
-  const [page, setPage] = useState<'knowledge' | 'learning' | 'retrieval'>('knowledge')
+  const [page, setPage] = useState<'knowledge' | 'learning' | 'retrieval' | 'evaluation' | 'feedback'>('knowledge')
+  const [evaluationReport, setEvaluationReport] = useState<EvaluationReport | null>(null)
   const [items, setItems] = useState<DocumentSummary[]>([])
   const [stats, setStats] = useState<Stats | null>(null)
   const [query, setQuery] = useState('')
@@ -136,13 +139,15 @@ export default function App() {
       <div className="nav-label">工作台</div><nav aria-label="主导航">
         <button className={page === 'knowledge' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('knowledge')}><BookOpen size={18}/>知识文档<span className="nav-count">{stats?.total ?? '—'}</span></button>
         <button className={page === 'retrieval' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('retrieval')}><Search size={18}/>检索验证<ChevronRight size={15}/></button>
+        <button className={page === 'evaluation' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('evaluation')}><FlaskConical size={18}/>检索评测<ChevronRight size={15}/></button>
+        <button className={page === 'feedback' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('feedback')}><MessageSquare size={18}/>反馈记录<ChevronRight size={15}/></button>
         <button className={page === 'learning' ? 'nav-item active' : 'nav-item'} onClick={() => setPage('learning')}><GraduationCap size={19}/>本周学习<ChevronRight size={15}/></button>
       </nav>
       <div className="next-card"><Sparkles size={20}/><strong>从知识库，到 AI 助手</strong><p>先让知识有序，再让回答有据。</p><div className="progress-track"><span/></div><small>第二阶段：知识检索</small><div className="next-step">下一步：带引用的 AI 回答</div></div>
       <div className="sidebar-bottom"><CircleHelp size={16}/><span>演示资料均为虚构</span></div>
     </aside>
-    <div className="main-shell"><header className="topbar"><div className="breadcrumb">工作台<ChevronRight size={13}/><strong>{page === 'knowledge' ? '知识文档' : page === 'retrieval' ? '检索验证' : '本周学习'}</strong></div><div className="connection"><span className={online ? 'dot online' : 'dot'}/>{online === null ? '正在连接' : online ? '本地服务已连接' : '服务未连接'}<span className="avatar">李</span></div></header>
-      <main>{page === 'learning' ? <Learning/> : page === 'retrieval' ? <Retrieval categories={stats?.categories.map(c => c.name) ?? []} onOpen={id => { setPage('knowledge'); select(id) }}/> : <>
+    <div className="main-shell"><header className="topbar"><div className="breadcrumb">工作台<ChevronRight size={13}/><strong>{page === 'knowledge' ? '知识文档' : page === 'retrieval' ? '检索验证' : page === 'evaluation' ? '检索评测' : page === 'feedback' ? '反馈记录' : '本周学习'}</strong></div><div className="connection"><span className={online ? 'dot online' : 'dot'}/>{online === null ? '正在连接' : online ? '本地服务已连接' : '服务未连接'}<span className="avatar">李</span></div></header>
+      <main>{page === 'feedback' ? <FeedbackInbox onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'evaluation' ? <Evaluation report={evaluationReport} onReport={setEvaluationReport} onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'learning' ? <Learning/> : page === 'retrieval' ? <Retrieval categories={stats?.categories.map(c => c.name) ?? []} onOpen={id => { setPage('knowledge'); select(id) }}/> : <>
         <section className="page-heading"><div><div className="eyebrow">YOUR TEAM’S KNOWLEDGE, ORGANIZED</div><h1>把解决过的问题，留在这里。</h1><p>整理流程、记录排查，让每一份经验都能被再次找到。</p></div><button className="button primary" onClick={() => setEditor({ value: null })}><Plus size={17}/>新建文档</button></section>
         <section className="overview" aria-label="知识库统计"><div><span className="stat-icon blue"><FileText size={20}/></span><div><span>知识文档</span><strong>{stats?.total ?? '—'}<small>篇</small></strong></div></div><div><span className="stat-icon green"><Check size={20}/></span><div><span>已发布</span><strong>{stats?.published ?? '—'}<small>篇</small></strong></div></div><div><span className="stat-icon amber"><FolderOpen size={20}/></span><div><span>知识分类</span><strong>{stats?.categories.length ?? '—'}<small>类</small></strong></div></div><div className="overview-note"><span className="pill">第二周</span><p>知识检索已接入<br/><small>从“检索验证”查找依据</small></p></div></section>
         <div className="library-heading"><h2>知识文档<span>{loading ? '加载中' : `${items.length} 篇`}</span></h2><span className="subtle">文档修改后会自动保存新版本</span></div>

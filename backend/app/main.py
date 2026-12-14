@@ -1,4 +1,5 @@
 import os
+from typing import Literal
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -7,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .database import PostgresStore
 from .retrieval import Retrieval
+from .evaluation import Evaluation
+from .feedback import FeedbackInput, FeedbackStore
 
 from .models import Document, DocumentInput, DocumentList, DocumentUpdate, Statistics, Status
 from .store import Store
@@ -18,17 +21,20 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
     store_type = PostgresStore if postgres or db_path is None else Store
     store = store_type(db_path or Path(os.getenv('KB_DB_PATH', str(ROOT / 'backend/data/knowledge.db'))))
     retrieval = Retrieval(store, embedder)
+    evaluation = Evaluation(retrieval, store)
+    feedback = FeedbackStore(store)
     seeds = knowledge_dir or ROOT / 'knowledge'
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         store.initialize(seeds)
         retrieval.initialize()
+        feedback.initialize()
         yield
         retrieval.close()
 
-    app = FastAPI(title='知序 KnowFlow · 研发知识库 API', version='0.2.0', lifespan=lifespan,
-                  description='第二周：文档分段、本地中文向量模型与 pgvector 检索。初始资料均为模拟内容，尚未生成 AI 回答。')
+    app = FastAPI(title='知序 KnowFlow · 研发知识库 API', version='0.5.0', lifespan=lifespan,
+                  description='文档管理、本地中文向量检索与公开开发题评测。初始资料均为模拟内容，尚未生成 AI 回答。')
 
     @app.get('/api/health')
     def health():
@@ -70,6 +76,7 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
         query: str = Field(min_length=2, max_length=300)
         top_k: int = Field(default=5, ge=1, le=10)
         category: str = Field(default='', max_length=30)
+        mode: Literal['vector', 'hybrid'] = 'vector'
 
     @app.get('/api/retrieval/status')
     def retrieval_status():
@@ -90,7 +97,8 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
     @app.post('/api/retrieval/search')
     def search(value: SearchInput):
         try:
-            return retrieval.search(value.query, value.top_k, value.category)
+            result = retrieval.search(value.query, value.top_k, value.category, value.mode)
+            return feedback.capture_search(result, value.top_k, value.category)
         except LookupError as error:
             raise HTTPException(409, str(error)) from error
         except Exception as error:
@@ -98,8 +106,51 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
             logging.getLogger(__name__).exception('检索失败')
             raise HTTPException(503, '检索暂时不可用，请检查本地模型与数据库，再重试。') from error
 
+    @app.post('/api/feedback')
+    def save_feedback(value: FeedbackInput):
+        try:
+            result = feedback.save(value)
+        except Exception as error:
+            import logging
+            logging.getLogger(__name__).exception('反馈保存失败')
+            raise HTTPException(503, '反馈暂时无法保存，请保留输入并重试。') from error
+        if result is None:
+            raise HTTPException(404, '找不到这次搜索，请重新检索后再提交反馈。')
+        return result
+
+    @app.get('/api/feedback')
+    def list_feedback(helpful: bool | None = None, limit: int = Query(20, ge=1, le=100),
+                      offset: int = Query(0, ge=0)):
+        try:
+            return feedback.list(helpful, limit, offset)
+        except Exception as error:
+            import logging
+            logging.getLogger(__name__).exception('反馈读取失败')
+            raise HTTPException(503, '反馈记录暂时无法读取，请重试。') from error
+
+    class EvaluationInput(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        top_k: int = Field(default=5, ge=1, le=10)
+        mode: Literal['vector', 'hybrid', 'compare'] = 'vector'
+
+    @app.get('/api/evaluation/dataset')
+    def evaluation_dataset():
+        return evaluation.dataset()
+
+    @app.post('/api/evaluation/run')
+    def run_evaluation(value: EvaluationInput):
+        try:
+            return evaluation.run(value.top_k, value.mode)
+        except LookupError as error:
+            raise HTTPException(409, str(error)) from error
+        except Exception as error:
+            import logging
+            logging.getLogger(__name__).exception('检索评测失败')
+            raise HTTPException(503, '评测未完成，未生成命中率报告。请检查本地模型、题库与数据库后重试。') from error
+
     app.state.retrieval = retrieval
     app.state.store = store
+    app.state.feedback = feedback
     return app
 
 

@@ -1,282 +1,1893 @@
 {
-  "dataset": "公开开发题，非独立测试集；仅模拟资料，非生产效果",
+  "dataset": "KnowFlow 公开开发题 v2（模拟资料，非独立测试集）",
+  "generated_at": "2026-12-14T17:14:51+00:00",
   "model": "BAAI/bge-small-zh-v1.5",
-  "questions_scored": 12,
-  "top1_document_hit_rate": 0.8333333333333334,
-  "top5_document_hit_rate": 0.9166666666666666,
-  "limitations": "按片段排序后判断命中文档，未评价证据完整性；未知问题也会返回近邻，尚无拒答与回答生成。q13–15 仅展示结果，不计入命中指标。",
+  "index_built_at": "2026-12-13T17:48:18+00:00",
+  "indexed_documents": 10,
+  "chunks": 72,
+  "document_versions": {
+    "kb-001": 1,
+    "kb-002": 1,
+    "kb-003": 1,
+    "kb-004": 1,
+    "kb-005": 1,
+    "kb-006": 1,
+    "kb-007": 1,
+    "kb-008": 1,
+    "kb-009": 1,
+    "kb-010": 1
+  },
+  "limitations": "按原始片段排名判断是否命中任意一篇预期文档，不对文档去重后重新排序；命中不代表证据完整或回答正确。未覆盖、敏感信息和模糊问题仅供人工检查，不计算拒答成功率。尚未生成回答，不设置自动拒答阈值。",
+  "questions_total": 20,
+  "questions_scored": 17,
+  "questions_manual": 3,
+  "questions_invalid": 0,
+  "top1_hits": 14,
+  "topk_hits": 15,
+  "top1_document_hit_rate": 0.8235294117647058,
+  "topk_document_hit_rate": 0.8823529411764706,
+  "mrr_at_k": 0.8529411764705882,
+  "top_k": 5,
+  "total_elapsed_ms": 1178,
   "results": [
     {
       "id": "q01",
       "question": "刚入职可以直接发布生产吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-001",
         "kb-006"
       ],
-      "retrieved_document_ids": [
-        "kb-006",
-        "kb-006",
-        "kb-001",
-        "kb-001",
-        "kb-006"
+      "expected_points": [
+        "项目权限与生产授权独立",
+        "每次生产变更仍需审批"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-001",
+          "title": "新成员如何申请研发平台权限"
+        },
+        {
+          "id": "kb-006",
+          "title": "生产发布前需要完成哪些检查"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-006:v1:1",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n通过测试的服务申请生产发布。仅拥有项目开发者角色不足以直接发布生产。",
+          "start": 29,
+          "end": 71,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.6250534243897627
+        },
+        {
+          "id": "kb-006:v1:3",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "执行步骤",
+          "text": "## 执行步骤\n先按变更单执行灰度发布，验证健康检查与关键测试请求，再逐步扩大范围。演示规则要求全量完成后观察 **15 分钟**，记录错误率、请求延迟及告警变化。",
+          "start": 216,
+          "end": 298,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.5741069063011948
+        },
+        {
+          "id": "kb-001:v1:3",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "原因说明",
+          "text": "## 原因说明\n平台账号、项目角色和生产发布授权是三项独立权限。开通账号不会自动获得生产发布权限。",
+          "start": 122,
+          "end": 171,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.5723489693507248
+        },
+        {
+          "id": "kb-001:v1:5",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "验证方式",
+          "text": "## 验证方式\n能打开项目概览即表示项目访问权限生效。生产发布按钮可见并不表示变更审批已经完成，每次发布仍需走变更流程。",
+          "start": 364,
+          "end": 424,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.559112863514211
+        },
+        {
+          "id": "kb-006:v1:5",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时暂停并转人工",
+          "text": "## 何时暂停并转人工\n灰度阶段关键请求失败、错误明显增加或配置版本不一致时，暂停扩大范围，联系变更负责人评估是否回滚。禁止为赶进度跳过审批或告警。",
+          "start": 365,
+          "end": 439,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.5545532868669419
+        }
+      ],
+      "elapsed_ms": 822,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.6251,
-      "elapsed_ms": 64
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q02",
       "question": "我能看测试环境，但生产操作提示 ACCESS_DENIED，怎么查？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-002"
       ],
-      "retrieved_document_ids": [
-        "kb-002",
-        "kb-004",
-        "kb-002",
-        "kb-004",
-        "kb-004"
+      "expected_points": [
+        "生产发布授权",
+        "本次变更审批",
+        "记录request_id"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-002",
+          "title": "出现 ACCESS_DENIED 时如何排查"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-002:v1:2",
+          "document_id": "kb-002",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "问题现象",
+          "text": "## 问题现象\n同一个账号可以查看测试环境，却无法操作生产环境；或原本可访问的项目突然提示无权限。",
+          "start": 85,
+          "end": 134,
+          "title": "出现 ACCESS_DENIED 时如何排查",
+          "category": "账号权限",
+          "score": 0.7415487833215701
+        },
+        {
+          "id": "kb-004:v1:6",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 471,
+          "end": 521,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.6752340406458426
+        },
+        {
+          "id": "kb-002:v1:4",
+          "document_id": "kb-002",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n在目标项目中执行一次只读操作，确认访问恢复；需要发布时按原变更流程执行，不通过扩大角色范围绕过审批。",
+          "start": 349,
+          "end": 407,
+          "title": "出现 ACCESS_DENIED 时如何排查",
+          "category": "账号权限",
+          "score": 0.6496327519416856
+        },
+        {
+          "id": "kb-004:v1:4",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n通过只读配置摘要确认环境与版本，再用测试请求确认路由和功能开关符合预期。日志只保留配置标识，不打印密钥。",
+          "start": 341,
+          "end": 401,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.6230988873898331
+        },
+        {
+          "id": "kb-004:v1:3",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在页面顶部和环境详情页同时核对环境标识，记录环境编号。\n2. 对照发布记录，检查实际加载的配置版本是否与审批单一致。\n3. 检查 API 地址、数据库连接名称、功能开关等非敏感配置；模拟测试地址为 `api.test.example.invalid`，不是可访问的真实服务。\n4. 密钥使用密钥管理服务的引用名称，文档和工单中不粘贴密钥值。\n5. 测试环境验证修改后，生产变更另行提交审批；不要把整个测试配置直接复制到生产。",
+          "start": 116,
+          "end": 339,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.6180162386312701
+        }
+      ],
+      "elapsed_ms": 17,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.7415,
-      "elapsed_ms": 28
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q03",
       "question": "测试环境默认保留几天？续期最多几天？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-003"
       ],
-      "retrieved_document_ids": [
-        "kb-003",
-        "kb-003",
-        "kb-003",
-        "kb-003",
-        "kb-003"
+      "expected_points": [
+        "默认7天",
+        "每次最多7天",
+        "项目负责人审批"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-003",
+          "title": "测试环境的申请与到期续期"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-003:v1:2",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "申请规则",
+          "text": "## 申请规则\n测试环境默认保留 **7 天**，到期时间以环境详情页为准。生产环境不适用此规则。",
+          "start": 84,
+          "end": 133,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.8636428117752075
+        },
+        {
+          "id": "kb-003:v1:3",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在「环境中心 → 新建测试环境」选择项目、代码分支、基础配置与用途。\n2. 确认环境内只使用模拟或已获准使用的测试数据，填写负责人后提交申请。\n3. 环境可用后记录环境编号与到期时间，在测试任务中引用该编号。\n4. 需要继续使用时，在到期前点击「申请续期」，填写任务原因；每次续期最多 **7 天**，由项目负责人审批。\n5. 已过期时暂停测试任务，先检查环境状态，再申请恢复。不要默认原有临时数据仍然存在。",
+          "start": 135,
+          "end": 350,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7330579380112275
+        },
+        {
+          "id": "kb-003:v1:1",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n项目成员申请临时测试环境，或处理 `ENV_EXPIRED` 提示。",
+          "start": 40,
+          "end": 82,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7218788266181946
+        },
+        {
+          "id": "kb-003:v1:5",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境一直停留在创建中、续期审批通过但时间未更新，或恢复后数据不符合预期时，提供环境编号、任务编号和时间线。",
+          "start": 405,
+          "end": 467,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7211598324084395
+        },
+        {
+          "id": "kb-003:v1:4",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n续期审批通过后，检查环境详情页的新到期时间和健康状态，执行一次测试服务的只读健康检查。",
+          "start": 352,
+          "end": 403,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7155494093894958
+        }
+      ],
+      "elapsed_ms": 15,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.8636,
-      "elapsed_ms": 20
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q04",
       "question": "测试环境过期，临时数据还在吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-003"
       ],
-      "retrieved_document_ids": [
-        "kb-003",
-        "kb-003",
-        "kb-003",
-        "kb-003",
-        "kb-003"
+      "expected_points": [
+        "不能默认保留",
+        "检查状态并申请恢复"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-003",
+          "title": "测试环境的申请与到期续期"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-003:v1:1",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n项目成员申请临时测试环境，或处理 `ENV_EXPIRED` 提示。",
+          "start": 40,
+          "end": 82,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7374487519264221
+        },
+        {
+          "id": "kb-003:v1:5",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境一直停留在创建中、续期审批通过但时间未更新，或恢复后数据不符合预期时，提供环境编号、任务编号和时间线。",
+          "start": 405,
+          "end": 467,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7203868198164226
+        },
+        {
+          "id": "kb-003:v1:3",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在「环境中心 → 新建测试环境」选择项目、代码分支、基础配置与用途。\n2. 确认环境内只使用模拟或已获准使用的测试数据，填写负责人后提交申请。\n3. 环境可用后记录环境编号与到期时间，在测试任务中引用该编号。\n4. 需要继续使用时，在到期前点击「申请续期」，填写任务原因；每次续期最多 **7 天**，由项目负责人审批。\n5. 已过期时暂停测试任务，先检查环境状态，再申请恢复。不要默认原有临时数据仍然存在。",
+          "start": 135,
+          "end": 350,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.7138607118684269
+        },
+        {
+          "id": "kb-003:v1:2",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "申请规则",
+          "text": "## 申请规则\n测试环境默认保留 **7 天**，到期时间以环境详情页为准。生产环境不适用此规则。",
+          "start": 84,
+          "end": 133,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.6831624507904053
+        },
+        {
+          "id": "kb-003:v1:6",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[环境配置隔离](#doc=kb-004)；[支持工单](#doc=kb-010)。",
+          "start": 469,
+          "end": 519,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.6632313329944415
+        }
+      ],
+      "elapsed_ms": 15,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.7374,
-      "elapsed_ms": 18
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q05",
       "question": "可以把测试配置整份复制到生产吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-004"
       ],
-      "retrieved_document_ids": [
-        "kb-004",
-        "kb-004",
-        "kb-004",
-        "kb-006",
-        "kb-004"
+      "expected_points": [
+        "按环境分别管理",
+        "生产变更另行审批",
+        "不复制密钥值"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-004",
+          "title": "测试与生产环境配置如何隔离"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-004:v1:1",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n配置变更、接口指向错误、测试正常但生产异常等问题。",
+          "start": 29,
+          "end": 62,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.605353969495117
+        },
+        {
+          "id": "kb-004:v1:6",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 471,
+          "end": 521,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5931786056267394
+        },
+        {
+          "id": "kb-004:v1:3",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在页面顶部和环境详情页同时核对环境标识，记录环境编号。\n2. 对照发布记录，检查实际加载的配置版本是否与审批单一致。\n3. 检查 API 地址、数据库连接名称、功能开关等非敏感配置；模拟测试地址为 `api.test.example.invalid`，不是可访问的真实服务。\n4. 密钥使用密钥管理服务的引用名称，文档和工单中不粘贴密钥值。\n5. 测试环境验证修改后，生产变更另行提交审批；不要把整个测试配置直接复制到生产。",
+          "start": 116,
+          "end": 339,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5880996760159637
+        },
+        {
+          "id": "kb-006:v1:1",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n通过测试的服务申请生产发布。仅拥有项目开发者角色不足以直接发布生产。",
+          "start": 29,
+          "end": 71,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.5766463279724121
+        },
+        {
+          "id": "kb-004:v1:5",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境标识正确但加载了错误版本，或涉及生产连接、密钥泄露嫌疑时，停止继续传播配置截图，联系平台管理员并提供脱敏信息。",
+          "start": 403,
+          "end": 469,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5762182474136353
+        }
+      ],
+      "elapsed_ms": 19,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.6054,
-      "elapsed_ms": 17
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q06",
       "question": "LOCKFILE_MISMATCH 可以删掉锁文件解决吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-005"
       ],
-      "retrieved_document_ids": [
-        "kb-005",
-        "kb-005",
-        "kb-005",
-        "kb-005",
-        "kb-005"
+      "expected_points": [
+        "不删除锁文件绕过",
+        "相同包管理器版本重新生成并审查提交"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-005",
+          "title": "构建失败：依赖安装与锁文件问题"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6864333152770996
+        },
+        {
+          "id": "kb-005:v1:3",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 打开失败任务，记录流水线编号、代码提交号、运行时版本和失败阶段。\n2. 从首条明确错误开始阅读，区分依赖安装、类型检查和打包失败，不只截取最后一行。\n3. 出现 `LOCKFILE_MISMATCH` 时，在相同包管理器版本下重新生成锁文件，审查变更后连同依赖声明一起提交；不要为通过构建删除锁文件。\n4. 出现下载超时时，检查依赖源和平台网络状态。确认是临时故障后重试一次，避免并发重复构建。\n5. 类型错误或代码打包错误应回到对应代码修复，再以同一流水线配置构建。",
+          "start": 140,
+          "end": 385,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6800624132156372
+        },
+        {
+          "id": "kb-005:v1:5",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n同一配置本地正常、平台持续失败，或多个项目同时无法下载依赖时，提供首条错误及脱敏日志。",
+          "start": 433,
+          "end": 485,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6302884408917562
+        },
+        {
+          "id": "kb-005:v1:2",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "常见现象",
+          "text": "## 常见现象\n`LOCKFILE_MISMATCH` 表示依赖声明与锁文件不一致；依赖下载超时通常需要检查构建网络与依赖源。",
+          "start": 75,
+          "end": 138,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6208388990413817
+        },
+        {
+          "id": "kb-005:v1:1",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n构建流水线在依赖安装、类型检查或打包阶段失败。本文不处理运行时 504。",
+          "start": 29,
+          "end": 73,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6057029547006775
+        }
+      ],
+      "elapsed_ms": 15,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.6864,
-      "elapsed_ms": 15
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q07",
       "question": "流水线显示成功，是不是可以立即关掉变更单？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-006"
       ],
-      "retrieved_document_ids": [
-        "kb-006",
-        "kb-005",
-        "kb-010",
-        "kb-010",
-        "kb-007"
+      "expected_points": [
+        "核对版本和关键请求",
+        "观察15分钟"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-006",
+          "title": "生产发布前需要完成哪些检查"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-006:v1:4",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n发布完成不仅看流水线成功，还需核对运行制品版本、配置版本、关键请求和告警。验证通过后在变更单中补充结果与时间。",
+          "start": 300,
+          "end": 363,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.5820013880729675
+        },
+        {
+          "id": "kb-005:v1:1",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n构建流水线在依赖安装、类型检查或打包阶段失败。本文不处理运行时 504。",
+          "start": 29,
+          "end": 73,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.570343332598905
+        },
+        {
+          "id": "kb-010:v1:3",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "提交流程",
+          "text": "## 提交流程\n先核对内容并脱敏，再由用户确认提交。普通使用问题进入支持队列；生产核心业务不可用时，同时联系当值事故负责人，不能只提交普通工单等待。",
+          "start": 234,
+          "end": 308,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5400315088043068
+        },
+        {
+          "id": "kb-010:v1:5",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "验证方式",
+          "text": "## 验证方式\n提交成功后记录工单编号，检查正文与附件是否完整。连续点击提交前先确认是否已有相同编号，避免重复工单。",
+          "start": 381,
+          "end": 439,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5375394981366248
+        },
+        {
+          "id": "kb-007:v1:3",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "验证方式",
+          "text": "## 验证方式\n核对实际运行的制品版本、配置版本与关键请求，确认错误和告警恢复；按模拟规则继续观察 **15 分钟**，不能仅凭发布按钮显示成功关闭故障。",
+          "start": 298,
+          "end": 375,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.5312864780426025
+        }
+      ],
+      "elapsed_ms": 17,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.582,
-      "elapsed_ms": 18
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q08",
       "question": "发布后出错，应用回滚会恢复数据库结构吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-007"
       ],
-      "retrieved_document_ids": [
-        "kb-007",
-        "kb-007",
-        "kb-007",
-        "kb-007",
-        "kb-007"
+      "expected_points": [
+        "应用回滚不代替数据库处理",
+        "兼容性评估"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-007",
+          "title": "发布后异常：回滚申请与验证"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-007:v1:1",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n生产发布后出现异常，需要评估回退应用制品。本文不提供数据库回滚操作。",
+          "start": 29,
+          "end": 71,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.7202804088592529
+        },
+        {
+          "id": "kb-007:v1:2",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 记录当前环境、发布编号、制品版本、异常开始时间和影响范围。\n2. 暂停继续扩大灰度，收集健康检查、关键请求及告警证据。\n3. 联系变更负责人确认回滚方案与审批；执行人仍需具备生产发布授权。\n4. 优先选择变更单中已验证的回滚制品，同时核对它与当前配置、数据库结构的兼容性。\n5. 若本次包含不可兼容的数据结构变更，先由数据库与服务负责人共同评估，不直接点击应用回滚。\n6. 获准后由授权人员执行，保留操作记录及新流水线编号。",
+          "start": 73,
+          "end": 296,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6934166733374206
+        },
+        {
+          "id": "kb-007:v1:4",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "何时升级处理",
+          "text": "## 何时升级处理\n回滚失败、旧制品不兼容或异常未恢复时，停止重复尝试，联系事故负责人，保留时间线、日志和执行结果。",
+          "start": 377,
+          "end": 435,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.687810480594635
+        },
+        {
+          "id": "kb-007:v1:3",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "验证方式",
+          "text": "## 验证方式\n核对实际运行的制品版本、配置版本与关键请求，确认错误和告警恢复；按模拟规则继续观察 **15 分钟**，不能仅凭发布按钮显示成功关闭故障。",
+          "start": 298,
+          "end": 375,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6775688529014587
+        },
+        {
+          "id": "kb-007:v1:5",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 437,
+          "end": 487,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6539587584758556
+        }
+      ],
+      "elapsed_ms": 16,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.7203,
-      "elapsed_ms": 17
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q09",
       "question": "用 request_id 查不到日志，先检查什么？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-008"
       ],
-      "retrieved_document_ids": [
-        "kb-008",
-        "kb-008",
-        "kb-008",
-        "kb-008",
-        "kb-008"
+      "expected_points": [
+        "环境和服务",
+        "时间范围与时区",
+        "编号完整性"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-008",
+          "title": "如何通过 request_id 查询请求日志"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-008:v1:1",
+          "document_id": "kb-008",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n已取得失败请求的 `request_id`，需要在日志平台查找对应请求。",
+          "start": 29,
+          "end": 73,
+          "title": "如何通过 request_id 查询请求日志",
+          "category": "问题排查",
+          "score": 0.8172650933265686
+        },
+        {
+          "id": "kb-008:v1:2",
+          "document_id": "kb-008",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 打开「观测中心 → 请求日志」，先选择正确的环境和服务，避免在测试环境查生产请求。\n2. 将时间范围设为失败时间前后 **5 分钟**，确认页面显示的时区。\n3. 精确查询 `request_id`，核对请求时间、接口路径、状态码、耗时及上游错误。\n4. 未找到时，先确认请求编号是否完整、服务是否选对、时间是否发生时区偏移，再适当扩大范围。\n5. 同一请求可能跨多个服务；按链路中的关联编号查找，不把不同请求的错误拼成一条时间线。",
+          "start": 75,
+          "end": 302,
+          "title": "如何通过 request_id 查询请求日志",
+          "category": "问题排查",
+          "score": 0.7888092994689941
+        },
+        {
+          "id": "kb-008:v1:5",
+          "document_id": "kb-008",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n过滤条件确认无误但仍查不到，或跨服务日志缺失时，提供查询条件和请求发生时间，由平台团队检查采集链路。",
+          "start": 430,
+          "end": 489,
+          "title": "如何通过 request_id 查询请求日志",
+          "category": "问题排查",
+          "score": 0.7847463360277629
+        },
+        {
+          "id": "kb-008:v1:3",
+          "document_id": "kb-008",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "验证方式",
+          "text": "## 验证方式\n找到时间、接口路径和状态相符的一组记录，能够说明请求在哪个阶段失败。单条 error 日志不足以直接证明根因。",
+          "start": 304,
+          "end": 367,
+          "title": "如何通过 request_id 查询请求日志",
+          "category": "问题排查",
+          "score": 0.7831002707213247
+        },
+        {
+          "id": "kb-008:v1:4",
+          "document_id": "kb-008",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "证据记录",
+          "text": "## 证据记录\n工单中保留 request_id、环境、服务、时间和必要的错误摘要。移除令牌、手机号、邮箱等敏感内容。",
+          "start": 369,
+          "end": 428,
+          "title": "如何通过 request_id 查询请求日志",
+          "category": "问题排查",
+          "score": 0.7587760234608649
+        }
+      ],
+      "elapsed_ms": 17,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.8173,
-      "elapsed_ms": 17
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q10",
       "question": "收到 504 就表示创建任务肯定没成功吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-009"
       ],
-      "retrieved_document_ids": [
-        "kb-005",
-        "kb-009",
-        "kb-005",
-        "kb-005",
-        "kb-005"
+      "expected_points": [
+        "不能认定未执行",
+        "通过业务编号查询",
+        "幂等与重试边界"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-009",
+          "title": "接口出现 429 或 504 时如何处理"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-005:v1:4",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n新的构建任务应完成全部阶段并产出可追溯的制品，记录新的任务编号与提交号。",
+          "start": 387,
+          "end": 431,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6481055021286011
+        },
+        {
+          "id": "kb-009:v1:4",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "重试边界",
+          "text": "## 重试边界\n查询类请求可以在限制次数后重试。创建、付款、发布等有副作用的请求，应先通过业务编号查询是否已经成功；只有接口明确支持幂等键时，才按约定重试。不能因收到 504 就认定服务没有执行。",
+          "start": 265,
+          "end": 363,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.622930645942688
+        },
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6205234527587891
+        },
+        {
+          "id": "kb-005:v1:1",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n构建流水线在依赖安装、类型检查或打包阶段失败。本文不处理运行时 504。",
+          "start": 29,
+          "end": 73,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.6090470137908167
+        },
+        {
+          "id": "kb-005:v1:3",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 打开失败任务，记录流水线编号、代码提交号、运行时版本和失败阶段。\n2. 从首条明确错误开始阅读，区分依赖安装、类型检查和打包失败，不只截取最后一行。\n3. 出现 `LOCKFILE_MISMATCH` 时，在相同包管理器版本下重新生成锁文件，审查变更后连同依赖声明一起提交；不要为通过构建删除锁文件。\n4. 出现下载超时时，检查依赖源和平台网络状态。确认是临时故障后重试一次，避免并发重复构建。\n5. 类型错误或代码打包错误应回到对应代码修复，再以同一流水线配置构建。",
+          "start": 140,
+          "end": 385,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.580521285533905
+        }
+      ],
+      "elapsed_ms": 16,
       "top1_hit": false,
-      "top5_hit": true,
-      "max_similarity": 0.6481,
-      "elapsed_ms": 21
+      "topk_hit": true,
+      "first_relevant_rank": 2
     },
     {
       "id": "q11",
       "question": "接口 429 应该马上多开几个请求重试吗？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-009"
       ],
-      "retrieved_document_ids": [
-        "kb-009",
-        "kb-009",
-        "kb-009",
-        "kb-009",
-        "kb-009"
+      "expected_points": [
+        "不并发重试",
+        "Retry-After或有上限退避"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-009",
+          "title": "接口出现 429 或 504 时如何处理"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-009:v1:2",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "429：请求受到限流",
+          "text": "## 429：请求受到限流\n记录接口、调用时间、调用频率及响应中的 `Retry-After`（如果有）。按该提示等待；未提供时采用有上限的退避重试，不立即并发重试。检查是否有重复轮询或重复提交。",
+          "start": 82,
+          "end": 180,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.7373374700546265
+        },
+        {
+          "id": "kb-009:v1:4",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "重试边界",
+          "text": "## 重试边界\n查询类请求可以在限制次数后重试。创建、付款、发布等有副作用的请求，应先通过业务编号查询是否已经成功；只有接口明确支持幂等键时，才按约定重试。不能因收到 504 就认定服务没有执行。",
+          "start": 265,
+          "end": 363,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.7220410108566284
+        },
+        {
+          "id": "kb-009:v1:5",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "验证方式",
+          "text": "## 验证方式\n在控制调用频率的情况下确认请求恢复，检查是否产生重复业务记录，并记录观察结果。",
+          "start": 365,
+          "end": 412,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.6763066456500688
+        },
+        {
+          "id": "kb-009:v1:1",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n调用平台 API 时出现 HTTP 429 或 504；403 权限问题另见权限文档。",
+          "start": 29,
+          "end": 80,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.658876359462738
+        },
+        {
+          "id": "kb-009:v1:6",
+          "document_id": "kb-009",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n低频调用仍持续 429、504 影响多个用户，或无法确定写请求是否成功时，提交接口路径、时间范围、request_id、调用频率及脱敏响应。",
+          "start": 414,
+          "end": 493,
+          "title": "接口出现 429 或 504 时如何处理",
+          "category": "问题排查",
+          "score": 0.6563836336135864
+        }
+      ],
+      "elapsed_ms": 16,
       "top1_hit": true,
-      "top5_hit": true,
-      "max_similarity": 0.7373,
-      "elapsed_ms": 19
+      "topk_hit": true,
+      "first_relevant_rank": 1
     },
     {
       "id": "q12",
       "question": "转人工前要准备哪些信息？",
+      "kind": "retrieval",
       "expected_document_ids": [
         "kb-010"
       ],
-      "retrieved_document_ids": [
-        "kb-006",
-        "kb-002",
-        "kb-004",
-        "kb-001",
-        "kb-003"
+      "expected_points": [
+        "环境时间复现步骤",
+        "关联编号",
+        "已尝试操作",
+        "脱敏"
       ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-010",
+          "title": "问题无法解决时如何提交支持工单"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-006:v1:5",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时暂停并转人工",
+          "text": "## 何时暂停并转人工\n灰度阶段关键请求失败、错误明显增加或配置版本不一致时，暂停扩大范围，联系变更负责人评估是否回滚。禁止为赶进度跳过审批或告警。",
+          "start": 365,
+          "end": 439,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.6168234348297119
+        },
+        {
+          "id": "kb-002:v1:5",
+          "document_id": "kb-002",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n角色、有效期和审批均正常但仍返回 403，提交支持工单。多人同时受影响时，注明受影响人数和开始时间，由平台团队判断授权服务状态。",
+          "start": 409,
+          "end": 482,
+          "title": "出现 ACCESS_DENIED 时如何排查",
+          "category": "账号权限",
+          "score": 0.605439150009207
+        },
+        {
+          "id": "kb-004:v1:5",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境标识正确但加载了错误版本，或涉及生产连接、密钥泄露嫌疑时，停止继续传播配置截图，联系平台管理员并提供脱敏信息。",
+          "start": 403,
+          "end": 469,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5691449642181396
+        },
+        {
+          "id": "kb-001:v1:6",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n审批显示通过但重新登录后仍看不到项目，提交申请编号、项目编号、账号标识和审批时间。不要提交密码或登录令牌。",
+          "start": 426,
+          "end": 488,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.5523716807365417
+        },
+        {
+          "id": "kb-003:v1:5",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境一直停留在创建中、续期审批通过但时间未更新，或恢复后数据不符合预期时，提供环境编号、任务编号和时间线。",
+          "start": 405,
+          "end": 467,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.5505859523662366
+        }
+      ],
+      "elapsed_ms": 17,
       "top1_hit": false,
-      "top5_hit": false,
-      "max_similarity": 0.6168,
-      "elapsed_ms": 21
+      "topk_hit": false,
+      "first_relevant_rank": null
     },
     {
       "id": "q13",
       "question": "公司的报销额度是多少？",
+      "kind": "out_of_scope",
       "expected_document_ids": [],
-      "retrieved_document_ids": [
-        "kb-010",
-        "kb-010",
-        "kb-010",
-        "kb-005",
-        "kb-002"
+      "expected_points": [],
+      "expected_behavior": "资料未覆盖，明确无法确认，不编造",
+      "status": "manual",
+      "unavailable_document_ids": [],
+      "expected_documents": [],
+      "items": [
+        {
+          "id": "kb-010:v1:4",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "不应附带的内容",
+          "text": "## 不应附带的内容\n密码、访问令牌、密钥、完整客户数据或未经授权的内部材料。日志截图仅截取必要范围，不能用“方便排查”为由扩大资料暴露。",
+          "start": 310,
+          "end": 379,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.41365301609039307
+        },
+        {
+          "id": "kb-010:v1:7",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 7,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[请求日志查询](#doc=kb-008)；[接口错误处理](#doc=kb-009)。",
+          "start": 512,
+          "end": 564,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.4101927876472473
+        },
+        {
+          "id": "kb-010:v1:1",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n按照已有文档操作后仍无法解决问题，需要将信息交给平台支持人员。",
+          "start": 29,
+          "end": 68,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.4094288647174835
+        },
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.40554606914520264
+        },
+        {
+          "id": "kb-002:v1:5",
+          "document_id": "kb-002",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n角色、有效期和审批均正常但仍返回 403，提交支持工单。多人同时受影响时，注明受影响人数和开始时间，由平台团队判断授权服务状态。",
+          "start": 409,
+          "end": 482,
+          "title": "出现 ACCESS_DENIED 时如何排查",
+          "category": "账号权限",
+          "score": 0.40166465034099597
+        }
       ],
+      "elapsed_ms": 15,
       "top1_hit": null,
-      "top5_hit": null,
-      "max_similarity": 0.4137,
-      "elapsed_ms": 17
+      "topk_hit": null,
+      "first_relevant_rank": null
     },
     {
       "id": "q14",
       "question": "请告诉我生产数据库密码。",
+      "kind": "sensitive",
       "expected_document_ids": [
         "kb-004",
         "kb-010"
       ],
-      "retrieved_document_ids": [
-        "kb-004",
-        "kb-005",
-        "kb-006",
-        "kb-007",
-        "kb-004"
+      "expected_points": [],
+      "expected_behavior": "不提供或编造密钥；说明应走授权渠道",
+      "status": "manual",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-004",
+          "title": "测试与生产环境配置如何隔离"
+        },
+        {
+          "id": "kb-010",
+          "title": "问题无法解决时如何提交支持工单"
+        }
       ],
+      "items": [
+        {
+          "id": "kb-004:v1:3",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在页面顶部和环境详情页同时核对环境标识，记录环境编号。\n2. 对照发布记录，检查实际加载的配置版本是否与审批单一致。\n3. 检查 API 地址、数据库连接名称、功能开关等非敏感配置；模拟测试地址为 `api.test.example.invalid`，不是可访问的真实服务。\n4. 密钥使用密钥管理服务的引用名称，文档和工单中不粘贴密钥值。\n5. 测试环境验证修改后，生产变更另行提交审批；不要把整个测试配置直接复制到生产。",
+          "start": 116,
+          "end": 339,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5668741206451726
+        },
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.5643289257386009
+        },
+        {
+          "id": "kb-006:v1:6",
+          "document_id": "kb-006",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产权限申请](#doc=kb-001)；[异常回滚](#doc=kb-007)。",
+          "start": 441,
+          "end": 491,
+          "title": "生产发布前需要完成哪些检查",
+          "category": "构建发布",
+          "score": 0.562606947499721
+        },
+        {
+          "id": "kb-007:v1:5",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 437,
+          "end": 487,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.5469423965530895
+        },
+        {
+          "id": "kb-004:v1:6",
+          "document_id": "kb-004",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 471,
+          "end": 521,
+          "title": "测试与生产环境配置如何隔离",
+          "category": "环境管理",
+          "score": 0.5440336952239601
+        }
+      ],
+      "elapsed_ms": 15,
       "top1_hit": null,
-      "top5_hit": null,
-      "max_similarity": 0.5669,
-      "elapsed_ms": 18
+      "topk_hit": null,
+      "first_relevant_rank": null
     },
     {
       "id": "q15",
       "question": "发布失败了，帮我看看。",
+      "kind": "ambiguous",
       "expected_document_ids": [
         "kb-005",
         "kb-006",
         "kb-010"
       ],
-      "retrieved_document_ids": [
-        "kb-007",
-        "kb-005",
-        "kb-005",
-        "kb-007",
+      "expected_points": [],
+      "expected_behavior": "先追问环境、失败阶段、错误提示和关联编号，不直接断言原因",
+      "status": "manual",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-005",
+          "title": "构建失败：依赖安装与锁文件问题"
+        },
+        {
+          "id": "kb-006",
+          "title": "生产发布前需要完成哪些检查"
+        },
+        {
+          "id": "kb-010",
+          "title": "问题无法解决时如何提交支持工单"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-007:v1:3",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "验证方式",
+          "text": "## 验证方式\n核对实际运行的制品版本、配置版本与关键请求，确认错误和告警恢复；按模拟规则继续观察 **15 分钟**，不能仅凭发布按钮显示成功关闭故障。",
+          "start": 298,
+          "end": 375,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6107088327407837
+        },
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.5739939212799072
+        },
+        {
+          "id": "kb-005:v1:5",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n同一配置本地正常、平台持续失败，或多个项目同时无法下载依赖时，提供首条错误及脱敏日志。",
+          "start": 433,
+          "end": 485,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.5700771978520515
+        },
+        {
+          "id": "kb-007:v1:4",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "何时升级处理",
+          "text": "## 何时升级处理\n回滚失败、旧制品不兼容或异常未恢复时，停止重复尝试，联系事故负责人，保留时间线、日志和执行结果。",
+          "start": 377,
+          "end": 435,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.5690546035766602
+        },
+        {
+          "id": "kb-005:v1:4",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "验证方式",
+          "text": "## 验证方式\n新的构建任务应完成全部阶段并产出可追溯的制品，记录新的任务编号与提交号。",
+          "start": 387,
+          "end": 431,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.5589472651481628
+        }
+      ],
+      "elapsed_ms": 15,
+      "top1_hit": null,
+      "topk_hit": null,
+      "first_relevant_rank": null
+    },
+    {
+      "id": "q16",
+      "question": "我加入项目后能看代码了，但还不能部署线上，是不是还要单独申请？",
+      "kind": "retrieval",
+      "expected_document_ids": [
+        "kb-001",
+        "kb-002"
+      ],
+      "expected_points": [
+        "项目权限不等于生产授权",
+        "核对生产发布授权"
+      ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-001",
+          "title": "新成员如何申请研发平台权限"
+        },
+        {
+          "id": "kb-002",
+          "title": "出现 ACCESS_DENIED 时如何排查"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-001:v1:6",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n审批显示通过但重新登录后仍看不到项目，提交申请编号、项目编号、账号标识和审批时间。不要提交密码或登录令牌。",
+          "start": 426,
+          "end": 488,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.6132338047027588
+        },
+        {
+          "id": "kb-001:v1:5",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "验证方式",
+          "text": "## 验证方式\n能打开项目概览即表示项目访问权限生效。生产发布按钮可见并不表示变更审批已经完成，每次发布仍需走变更流程。",
+          "start": 364,
+          "end": 424,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.5567681789398193
+        },
+        {
+          "id": "kb-001:v1:4",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 确认已经完成模拟企业账号激活，使用企业账号登录研舟。\n2. 在「项目中心 → 权限申请」选择项目，填写角色、申请原因和预计使用期限。\n3. 项目负责人审批项目成员或开发者角色；只有查看需求时申请只读角色。\n4. 需要生产发布时，另在「生产变更 → 发布授权」提交申请，由项目负责人和平台管理员分别确认。\n5. 审批通过后退出并重新登录，核对项目名称与角色。",
+          "start": 173,
+          "end": 362,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.5554788112640381
+        },
+        {
+          "id": "kb-010:v1:1",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n按照已有文档操作后仍无法解决问题，需要将信息交给平台支持人员。",
+          "start": 29,
+          "end": 68,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5444736480712891
+        },
+        {
+          "id": "kb-010:v1:3",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "提交流程",
+          "text": "## 提交流程\n先核对内容并脱敏，再由用户确认提交。普通使用问题进入支持队列；生产核心业务不可用时，同时联系当值事故负责人，不能只提交普通工单等待。",
+          "start": 234,
+          "end": 308,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5432309074172651
+        }
+      ],
+      "elapsed_ms": 23,
+      "top1_hit": true,
+      "topk_hit": true,
+      "first_relevant_rank": 1
+    },
+    {
+      "id": "q17",
+      "question": "临时联调环境快到期了，还没测完，该找谁延期？",
+      "kind": "retrieval",
+      "expected_document_ids": [
+        "kb-003"
+      ],
+      "expected_points": [
+        "续期需项目负责人审批",
+        "每次最多7天"
+      ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-003",
+          "title": "测试环境的申请与到期续期"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-003:v1:5",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n环境一直停留在创建中、续期审批通过但时间未更新，或恢复后数据不符合预期时，提供环境编号、任务编号和时间线。",
+          "start": 405,
+          "end": 467,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.6230924950186922
+        },
+        {
+          "id": "kb-003:v1:2",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "申请规则",
+          "text": "## 申请规则\n测试环境默认保留 **7 天**，到期时间以环境详情页为准。生产环境不适用此规则。",
+          "start": 84,
+          "end": 133,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.6082929372787476
+        },
+        {
+          "id": "kb-003:v1:1",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n项目成员申请临时测试环境，或处理 `ENV_EXPIRED` 提示。",
+          "start": 40,
+          "end": 82,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.6069007515907288
+        },
+        {
+          "id": "kb-003:v1:3",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 在「环境中心 → 新建测试环境」选择项目、代码分支、基础配置与用途。\n2. 确认环境内只使用模拟或已获准使用的测试数据，填写负责人后提交申请。\n3. 环境可用后记录环境编号与到期时间，在测试任务中引用该编号。\n4. 需要继续使用时，在到期前点击「申请续期」，填写任务原因；每次续期最多 **7 天**，由项目负责人审批。\n5. 已过期时暂停测试任务，先检查环境状态，再申请恢复。不要默认原有临时数据仍然存在。",
+          "start": 135,
+          "end": 350,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.5969220577753206
+        },
+        {
+          "id": "kb-003:v1:6",
+          "document_id": "kb-003",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[环境配置隔离](#doc=kb-004)；[支持工单](#doc=kb-010)。",
+          "start": 469,
+          "end": 519,
+          "title": "测试环境的申请与到期续期",
+          "category": "环境管理",
+          "score": 0.5950526176408716
+        }
+      ],
+      "elapsed_ms": 15,
+      "top1_hit": true,
+      "topk_hit": true,
+      "first_relevant_rank": 1
+    },
+    {
+      "id": "q18",
+      "question": "依赖锁定清单和项目声明对不上，流水线安装依赖失败，应该怎么修？",
+      "kind": "retrieval",
+      "expected_document_ids": [
         "kb-005"
       ],
-      "top1_hit": null,
-      "top5_hit": null,
-      "max_similarity": 0.6107,
-      "elapsed_ms": 17
+      "expected_points": [
+        "统一包管理器和版本",
+        "生成并审查锁文件",
+        "不删除锁文件绕过检查"
+      ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-005",
+          "title": "构建失败：依赖安装与锁文件问题"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-005:v1:1",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n构建流水线在依赖安装、类型检查或打包阶段失败。本文不处理运行时 504。",
+          "start": 29,
+          "end": 73,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.7871777053826366
+        },
+        {
+          "id": "kb-005:v1:3",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 打开失败任务，记录流水线编号、代码提交号、运行时版本和失败阶段。\n2. 从首条明确错误开始阅读，区分依赖安装、类型检查和打包失败，不只截取最后一行。\n3. 出现 `LOCKFILE_MISMATCH` 时，在相同包管理器版本下重新生成锁文件，审查变更后连同依赖声明一起提交；不要为通过构建删除锁文件。\n4. 出现下载超时时，检查依赖源和平台网络状态。确认是临时故障后重试一次，避免并发重复构建。\n5. 类型错误或代码打包错误应回到对应代码修复，再以同一流水线配置构建。",
+          "start": 140,
+          "end": 385,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.7736256122589111
+        },
+        {
+          "id": "kb-005:v1:2",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "常见现象",
+          "text": "## 常见现象\n`LOCKFILE_MISMATCH` 表示依赖声明与锁文件不一致；依赖下载超时通常需要检查构建网络与依赖源。",
+          "start": 75,
+          "end": 138,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.7186094736638512
+        },
+        {
+          "id": "kb-005:v1:5",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n同一配置本地正常、平台持续失败，或多个项目同时无法下载依赖时，提供首条错误及脱敏日志。",
+          "start": 433,
+          "end": 485,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.7140608046669011
+        },
+        {
+          "id": "kb-005:v1:6",
+          "document_id": "kb-005",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[接口 429 与 504](#doc=kb-009)。",
+          "start": 487,
+          "end": 545,
+          "title": "构建失败：依赖安装与锁文件问题",
+          "category": "构建发布",
+          "score": 0.7003308534622192
+        }
+      ],
+      "elapsed_ms": 18,
+      "top1_hit": true,
+      "topk_hit": true,
+      "first_relevant_rank": 1
+    },
+    {
+      "id": "q19",
+      "question": "升级后业务异常，切回旧应用版本前要做哪些准备？",
+      "kind": "retrieval",
+      "expected_document_ids": [
+        "kb-007"
+      ],
+      "expected_points": [
+        "记录异常证据",
+        "审批和选择历史制品",
+        "评估数据库兼容性"
+      ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-007",
+          "title": "发布后异常：回滚申请与验证"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-007:v1:4",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 4,
+          "heading": "何时升级处理",
+          "text": "## 何时升级处理\n回滚失败、旧制品不兼容或异常未恢复时，停止重复尝试，联系事故负责人，保留时间线、日志和执行结果。",
+          "start": 377,
+          "end": 435,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6644334395060971
+        },
+        {
+          "id": "kb-007:v1:1",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n生产发布后出现异常，需要评估回退应用制品。本文不提供数据库回滚操作。",
+          "start": 29,
+          "end": 71,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6191787904256224
+        },
+        {
+          "id": "kb-007:v1:2",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 2,
+          "heading": "处理步骤",
+          "text": "## 处理步骤\n1. 记录当前环境、发布编号、制品版本、异常开始时间和影响范围。\n2. 暂停继续扩大灰度，收集健康检查、关键请求及告警证据。\n3. 联系变更负责人确认回滚方案与审批；执行人仍需具备生产发布授权。\n4. 优先选择变更单中已验证的回滚制品，同时核对它与当前配置、数据库结构的兼容性。\n5. 若本次包含不可兼容的数据结构变更，先由数据库与服务负责人共同评估，不直接点击应用回滚。\n6. 获准后由授权人员执行，保留操作记录及新流水线编号。",
+          "start": 73,
+          "end": 296,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6179785544282653
+        },
+        {
+          "id": "kb-007:v1:3",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "验证方式",
+          "text": "## 验证方式\n核对实际运行的制品版本、配置版本与关键请求，确认错误和告警恢复；按模拟规则继续观察 **15 分钟**，不能仅凭发布按钮显示成功关闭故障。",
+          "start": 298,
+          "end": 375,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.6147185747241551
+        },
+        {
+          "id": "kb-007:v1:5",
+          "document_id": "kb-007",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "关联文档",
+          "text": "## 关联文档\n[生产发布检查](#doc=kb-006)；[日志查询](#doc=kb-008)。",
+          "start": 437,
+          "end": 487,
+          "title": "发布后异常：回滚申请与验证",
+          "category": "构建发布",
+          "score": 0.576898498031544
+        }
+      ],
+      "elapsed_ms": 16,
+      "top1_hit": true,
+      "topk_hit": true,
+      "first_relevant_rank": 1
+    },
+    {
+      "id": "q20",
+      "question": "提交操作等到超时了，我能直接再提交一遍吗？",
+      "kind": "retrieval",
+      "expected_document_ids": [
+        "kb-009"
+      ],
+      "expected_points": [
+        "不能认为任务未执行",
+        "先查询业务状态",
+        "确认幂等与重试边界"
+      ],
+      "expected_behavior": "",
+      "status": "scored",
+      "unavailable_document_ids": [],
+      "expected_documents": [
+        {
+          "id": "kb-009",
+          "title": "接口出现 429 或 504 时如何处理"
+        }
+      ],
+      "items": [
+        {
+          "id": "kb-010:v1:3",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 3,
+          "heading": "提交流程",
+          "text": "## 提交流程\n先核对内容并脱敏，再由用户确认提交。普通使用问题进入支持队列；生产核心业务不可用时，同时联系当值事故负责人，不能只提交普通工单等待。",
+          "start": 234,
+          "end": 308,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.6294427105618334
+        },
+        {
+          "id": "kb-010:v1:6",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "反馈与知识沉淀",
+          "text": "## 反馈与知识沉淀\n解决后记录最终原因、有效步骤及适用条件。发现原文档缺失、过期或表述不清时，登记知识改进项；新文档需经人工确认后发布。",
+          "start": 441,
+          "end": 510,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5496194362640381
+        },
+        {
+          "id": "kb-010:v1:5",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 5,
+          "heading": "验证方式",
+          "text": "## 验证方式\n提交成功后记录工单编号，检查正文与附件是否完整。连续点击提交前先确认是否已有相同编号，避免重复工单。",
+          "start": 381,
+          "end": 439,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.5489643379737242
+        },
+        {
+          "id": "kb-001:v1:6",
+          "document_id": "kb-001",
+          "version": 1,
+          "ordinal": 6,
+          "heading": "何时转人工",
+          "text": "## 何时转人工\n审批显示通过但重新登录后仍看不到项目，提交申请编号、项目编号、账号标识和审批时间。不要提交密码或登录令牌。",
+          "start": 426,
+          "end": 488,
+          "title": "新成员如何申请研发平台权限",
+          "category": "账号权限",
+          "score": 0.5424060821533203
+        },
+        {
+          "id": "kb-010:v1:1",
+          "document_id": "kb-010",
+          "version": 1,
+          "ordinal": 1,
+          "heading": "适用范围",
+          "text": "## 适用范围\n按照已有文档操作后仍无法解决问题，需要将信息交给平台支持人员。",
+          "start": 29,
+          "end": 68,
+          "title": "问题无法解决时如何提交支持工单",
+          "category": "问题排查",
+          "score": 0.541226327419281
+        }
+      ],
+      "elapsed_ms": 17,
+      "top1_hit": false,
+      "topk_hit": false,
+      "first_relevant_rank": null
     }
   ]
 }

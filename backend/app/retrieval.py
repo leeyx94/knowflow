@@ -7,6 +7,7 @@ from time import perf_counter
 
 from .chunking import CHUNK_VERSION, chunk_document
 from .embedding import LocalEmbedding
+from .keyword import CANDIDATE_LIMIT, RRF_K, TOKENIZER_VERSION, keyword_search, reciprocal_rank_fusion
 from .store import now
 
 log = logging.getLogger(__name__)
@@ -103,10 +104,7 @@ class Retrieval:
                 args = (document_id,)
             return [dict(row) for row in db.execute(sql + ' ORDER BY c.document_id, c.ordinal', args).fetchall()]
 
-    def search(self, query, top_k, category):
-        started = perf_counter()
-        if not self.status()['compatible']:
-            raise LookupError('请先建立检索索引')
+    def _vector_candidates(self, query, limit, category):
         vector = self.embedder.query(query)
         # 小知识库用精确余弦检索；规模增长后再增加 HNSW，避免过早引入近似误差。
         if self.postgres:
@@ -118,7 +116,7 @@ class Retrieval:
             if category:
                 sql += ' AND d.category=?'
                 args.append(category)
-            args.append(top_k)
+            args.append(limit)
             with self.store.connect() as db:
                 results = [dict(row) for row in db.execute(sql + ' ORDER BY score DESC, c.id LIMIT ?', args).fetchall()]
         else:
@@ -129,10 +127,45 @@ class Retrieval:
             for row in rows:
                 a, b = np.array(vectors[row['id']]), np.array(vector)
                 row['score'] = float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
-            results = sorted((r for r in rows if not category or r['category'] == category), key=lambda r: (-r['score'], r['id']))[:top_k]
-        return {'query': query, 'items': results, 'model': self.embedder.name,
+            results = sorted((r for r in rows if not category or r['category'] == category), key=lambda r: (-r['score'], r['id']))[:limit]
+        return results
+
+    def _response(self, query, items, mode, started):
+        return {'query': query, 'items': items, 'model': self.embedder.name, 'mode': mode,
+                'score_type': 'rrf' if mode == 'hybrid' else 'cosine',
+                'configuration': {'candidate_limit': CANDIDATE_LIMIT, 'rrf_k': RRF_K,
+                                  'tokenizer': TOKENIZER_VERSION} if mode == 'hybrid' else {},
                 'elapsed_ms': round((perf_counter() - started) * 1000),
-                'notice': '相似度仅用于排序，不代表答案正确率。资料可能不覆盖问题，请核对原文。'}
+                'notice': ('融合分只用于排序，不是相似度或正确概率。资料可能不覆盖问题，请核对原文。'
+                           if mode == 'hybrid' else '相似度仅用于排序，不代表答案正确率。资料可能不覆盖问题，请核对原文。')}
+
+    def _ensure_index(self):
+        if not self.status()['compatible']:
+            raise LookupError('请先建立检索索引')
+
+    def compare(self, query, top_k, category):
+        """一次向量计算，比较相同分类/版本范围里的两种排序。候选池固定，不随 Top-K 缩减。"""
+        started = perf_counter()
+        self._ensure_index()
+        vectors = self._vector_candidates(query, CANDIDATE_LIMIT, category)
+        vector_elapsed = perf_counter()
+        chunks = [c for c in self.current_chunks() if not category or c['category'] == category]
+        current_ids = {c['id'] for c in chunks}
+        vectors = [c for c in vectors if c['id'] in current_ids]
+        keywords = keyword_search(query, chunks)
+        hybrid = reciprocal_rank_fusion(vectors, keywords, top_k)
+        vector_response = self._response(query, vectors[:top_k], 'vector', started)
+        vector_response['elapsed_ms'] = round((vector_elapsed - started) * 1000)
+        return {'vector': vector_response, 'hybrid': self._response(query, hybrid, 'hybrid', started)}
+
+    def search(self, query, top_k, category, mode='vector'):
+        if mode == 'hybrid':
+            return self.compare(query, top_k, category)['hybrid']
+        if mode != 'vector':
+            raise ValueError('不支持的检索方式')
+        started = perf_counter()
+        self._ensure_index()
+        return self._response(query, self._vector_candidates(query, top_k, category), mode, started)
 
     def close(self):
         self.pool.shutdown(wait=True)

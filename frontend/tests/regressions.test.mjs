@@ -26,7 +26,7 @@ async function fixture(options = {}) {
       + '[第三节](#处理步骤-1-1) [其他文档](#doc=kb-002) [外部资料](https://example.com/)',
   }
   const other = { ...document, id: 'kb-002', title: '另一篇文档' }
-  const calls = { saves: [], searches: [], feedback: [] }
+  const calls = { saves: [], searches: [], feedback: [], investigations: [] }
   let notifySave, releaseSave
   const saveStarted = new Promise(resolve => { notifySave = resolve })
   const saveGate = new Promise(resolve => { releaseSave = resolve })
@@ -75,6 +75,33 @@ async function fixture(options = {}) {
           search_id: '11111111-1111-4111-8111-111111111111',
           items: [{ id: 'chunk-1', document_id: document.id, title: document.title, category: document.category,
             version: 1, ordinal: 0, heading: '处理步骤', text: document.content, start: 0, end: 30, score: 1 }],
+        }
+      }
+      else if (url.pathname === '/api/investigations/examples') value = { items: [{
+        name: '发布超时，但业务已成功', question: '发布返回504，可以重试吗？',
+        environment: 'test', service: 'release-api', request_id: 'req-demo-timeout',
+        logs: 'environment=test service=release-api request_id=req-demo-timeout level=ERROR status_code=504 message="网关超时"',
+      }] }
+      else if (url.pathname === '/api/investigations') {
+        const submitted = route.request().postDataJSON()
+        calls.investigations.push(submitted)
+        if (options.failFirstInvestigation && calls.investigations.length === 1) {
+          return route.fulfill({ status: 503, json: { detail: '模拟排查失败，请重试。' } })
+        }
+        value = {
+          id: 'report-1', generated_at: document.created_at, question: submitted.question,
+          context: { environment: submitted.environment, service: submitted.service, request_id: submitted.request_id },
+          candidate_request_ids: ['req-demo-timeout'], warnings: [], next_steps: ['核对业务状态，避免重复提交。'],
+          notice: '本地规则归纳，不自动判定根因。',
+          findings: [{ title: '网关超时，但模拟业务记录已成功', detail: '日志与模拟接口需要一起核对。', evidence_ids: ['L1', 'A1', 'K1'] }],
+          knowledge: { status: 'ok', mode: 'keyword_fallback', notice: '混合检索不可用，改用关键词检索。',
+            items: [{ evidence_id: 'K1', document_id: document.id, title: document.title, version: 1, heading: '处理步骤', text: document.content }] },
+          logs: { total_lines: 1, unparsed_lines: 0, unscoped_lines: 0, excluded_lines: 0, items: [{
+            id: 'L1', line: 1, timestamp: '2026-12-22T10:00:00+08:00', environment: 'test', service: 'release-api',
+            request_id: 'req-demo-timeout', level: 'ERROR', status_code: 504, error_code: 'UPSTREAM_TIMEOUT', message: '网关超时',
+          }] },
+          api: { status: 'found', notice: '固定模拟数据。', items: [{ id: 'A1', operation: 'GET /api/demo/requests/req-demo-timeout',
+            data: { request_id: 'req-demo-timeout', state: 'succeeded' } }] },
         }
       }
       else if (url.pathname === '/api/feedback') {
@@ -198,5 +225,55 @@ test('Chinese and duplicate heading links preserve the document and browser hist
     assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('doc'), 'kb-002')
     await p.goBack()
     await p.getByRole('heading', { name: f.document.title, level: 2, exact: true }).waitFor()
+  } finally { await f.close() }
+})
+
+
+test('combined investigation preserves its report across source navigation and exports evidence', async () => {
+  const f = await fixture()
+  try {
+    const p = f.page
+    await p.getByRole('button', { name: '联合排查', exact: true }).click()
+    await p.getByRole('button', { name: '发布超时，但业务已成功', exact: true }).click()
+    await p.getByRole('button', { name: '开始联合排查', exact: true }).click()
+    const report = p.getByRole('region', { name: '联合排查报告', exact: true })
+    await report.waitFor()
+    assert.equal(await report.getByRole('heading', { name: '网关超时，但模拟业务记录已成功' }).count(), 1)
+    for (const id of ['L1', 'A1', 'K1']) {
+      await p.getByRole('button', { name: `查看证据 ${id}`, exact: true }).click()
+      await p.waitForFunction(id => window.sectionScrolls.includes(`investigation-report-1-${id}`), id)
+    }
+    await p.getByRole('button', { name: '查看知识原文', exact: true }).click()
+    await p.getByRole('heading', { name: f.document.title, level: 2, exact: true }).waitFor()
+    await p.getByRole('button', { name: '联合排查', exact: true }).click()
+    await report.waitFor()
+    assert.equal(f.calls.investigations.length, 1)
+    assert.equal(await p.getByLabel('请求编号', { exact: true }).inputValue(), 'req-demo-timeout')
+    const downloading = p.waitForEvent('download')
+    await p.getByRole('button', { name: '导出报告', exact: true }).click()
+    const saved = await downloading
+    const json = JSON.parse(await readFile(await saved.path(), 'utf8'))
+    assert.equal(json.api.items[0].data.state, 'succeeded')
+    assert.deepEqual(json.findings[0].evidence_ids, ['L1', 'A1', 'K1'])
+    await p.getByLabel('排查问题', { exact: true }).fill('修改后的问题需要重新排查吗？')
+    assert.equal(await p.getByText('输入已修改，下方仍是上一次结果；请重新排查以更新报告。').isVisible(), true)
+    await p.setViewportSize({ width: 390, height: 844 })
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true)
+  } finally { await f.close() }
+})
+
+test('combined investigation failure retains inputs and can be retried', async () => {
+  const f = await fixture({ failFirstInvestigation: true })
+  try {
+    const p = f.page
+    await p.getByRole('button', { name: '联合排查', exact: true }).click()
+    await p.getByRole('button', { name: '发布超时，但业务已成功', exact: true }).click()
+    await p.getByRole('button', { name: '开始联合排查', exact: true }).click()
+    await p.getByRole('alert').waitFor()
+    assert.equal(await p.getByLabel('排查问题', { exact: true }).inputValue(), '发布返回504，可以重试吗？')
+    assert.equal(await p.getByLabel('粘贴日志', { exact: true }).isEnabled(), true)
+    await p.getByRole('button', { name: '开始联合排查', exact: true }).click()
+    await p.getByRole('region', { name: '联合排查报告', exact: true }).waitFor()
+    assert.equal(f.calls.investigations.length, 2)
   } finally { await f.close() }
 })

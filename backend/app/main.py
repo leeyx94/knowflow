@@ -10,6 +10,7 @@ from .database import PostgresStore
 from .retrieval import Retrieval
 from .evaluation import Evaluation
 from .feedback import FeedbackInput, FeedbackStore
+from .investigation import EXAMPLES, IDENTIFIER, Investigation, InvestigationInput
 
 from .models import Document, DocumentInput, DocumentList, DocumentUpdate, Statistics, Status
 from .store import Store
@@ -23,6 +24,7 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
     retrieval = Retrieval(store, embedder)
     evaluation = Evaluation(retrieval, store)
     feedback = FeedbackStore(store)
+    investigation = Investigation(retrieval, store)
     seeds = knowledge_dir or ROOT / 'knowledge'
 
     @asynccontextmanager
@@ -33,7 +35,7 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
         yield
         retrieval.close()
 
-    app = FastAPI(title='知序 KnowFlow · 研发知识库 API', version='0.5.0', lifespan=lifespan,
+    app = FastAPI(title='知序 KnowFlow · 研发知识库 API', version='0.6.0', lifespan=lifespan,
                   description='文档管理、本地中文向量检索与公开开发题评测。初始资料均为模拟内容，尚未生成 AI 回答。')
 
     @app.get('/api/health')
@@ -148,6 +150,31 @@ def create_app(db_path: Path | None = None, knowledge_dir: Path | None = None, e
             logging.getLogger(__name__).exception('检索评测失败')
             raise HTTPException(503, '评测未完成，未生成命中率报告。请检查本地模型、题库与数据库后重试。') from error
 
+    @app.get('/api/investigations/examples')
+    def investigation_examples():
+        return {'items': EXAMPLES, 'mode': 'local_demo'}
+
+    @app.get('/api/demo/requests/{request_id}')
+    def demo_request(request_id: str, environment: Literal['test', 'production'] = 'test',
+                     service: str = Query('release-api', pattern=IDENTIFIER)):
+        item = investigation.api.request(environment, service, request_id)
+        if item is None:
+            raise HTTPException(404, '模拟接口中没有该请求记录，不能据此认定业务未执行。')
+        return {'mode': 'local_demo', 'item': item}
+
+    @app.get('/api/demo/deployments/{deployment_id}')
+    def demo_deployment(deployment_id: str, environment: Literal['test', 'production'] = 'test',
+                        service: str = Query('release-api', pattern=IDENTIFIER)):
+        item = investigation.api.deployment(environment, service, deployment_id)
+        if item is None:
+            raise HTTPException(404, '模拟接口中没有该发布记录。')
+        return {'mode': 'local_demo', 'item': item}
+
+    @app.post('/api/investigations')
+    def investigate(value: InvestigationInput):
+        return investigation.run(value)
+
+    app.state.investigation = investigation
     app.state.retrieval = retrieval
     app.state.store = store
     app.state.feedback = feedback

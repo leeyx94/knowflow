@@ -15,7 +15,9 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     const detail = body.detail
-    if (Array.isArray(detail)) throw new Error(path === '/feedback'
+    if (Array.isArray(detail)) throw new Error(path === '/investigations'
+      ? '请检查输入：问题为 2–300 字，日志最多 50000 字符；服务和请求编号仅支持字母、数字及 _ . : -。'
+      : path === '/feedback'
       ? '请先选择评价，补充说明最多 1000 字。'
       : '请检查输入：标题至少 2 字、摘要至少 5 字、正文至少 20 字，标签最多 8 个。')
     throw new Error(typeof detail === 'string' ? detail : `请求失败（${response.status}），请确认后端已启动。`)

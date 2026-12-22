@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import ReactMarkdown from 'react-markdown'
+import { DocumentMarkdown } from './DocumentMarkdown'
 import { Retrieval } from './Retrieval'
 import { FeedbackInbox } from './FeedbackInbox'
 import { Evaluation, type EvaluationReport } from './Evaluation'
@@ -15,10 +15,12 @@ function Editor({ value, categories, onClose, onSaved }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [saving, setSaving] = useState(false)
+  const busy = useRef(false)
   const [error, setError] = useState('')
   useEffect(() => { dialog.current?.showModal() }, [])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy.current) return
     const form = new FormData(event.currentTarget)
     const payload: DocumentInput = {
       title: String(form.get('title')).trim(), summary: String(form.get('summary')).trim(),
@@ -26,6 +28,7 @@ function Editor({ value, categories, onClose, onSaved }: {
       status: form.get('status') as Status,
       tags: String(form.get('tags')).split(/[,，]/).map(x => x.trim()).filter(Boolean),
     }
+    busy.current = true
     setError(''); setSaving(true)
     try {
       const doc = await request<KnowledgeDocument>(value ? `/documents/${value.id}` : '/documents', {
@@ -34,18 +37,18 @@ function Editor({ value, categories, onClose, onSaved }: {
       })
       onSaved(doc)
     } catch (error) { setError(error instanceof Error ? error.message : '保存失败，请重试。') }
-    finally { setSaving(false) }
+    finally { busy.current = false; setSaving(false) }
   }
   return <dialog ref={dialog} className="editor-dialog" aria-labelledby="editor-title" onCancel={event => { event.preventDefault(); if (!saving) onClose() }}>
     <form onSubmit={submit}>
       <div className="dialog-heading"><div><span className="eyebrow">KNOWLEDGE EDITOR</span><h2 id="editor-title">{value ? '编辑知识文档' : '把经验写成知识'}</h2></div>
         <button type="button" className="icon-button" aria-label="关闭编辑器" disabled={saving} onClick={onClose}><X size={20} /></button></div>
-      <label>文档标题<input name="title" autoFocus required minLength={2} maxLength={100} defaultValue={value?.title} placeholder="例如：测试环境发布失败的处理方法" /></label>
-      <label>内容摘要<textarea name="summary" required minLength={5} maxLength={250} rows={2} defaultValue={value?.summary} placeholder="说明它能解决什么问题、适用于哪些情况。" /></label>
-      <div className="form-row"><label>分类<input name="category" required minLength={2} maxLength={30} list="categories" defaultValue={value?.category ?? '问题排查'} /><datalist id="categories">{categories.map(category => <option key={category} value={category} />)}</datalist></label>
-        <label>状态<select name="status" aria-label="文档状态" defaultValue={value?.status ?? 'published'}>{Object.entries(statusNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
-      <label>标签<span className="field-hint">用逗号分隔，最多 8 个</span><input name="tags" maxLength={250} defaultValue={value?.tags.join('，')} placeholder="发布，权限，排查" /></label>
-      <label>正文<span className="field-hint">支持 Markdown，至少 20 字</span><textarea className="markdown-input" name="content" required minLength={20} maxLength={100000} rows={10} defaultValue={value?.content ?? '## 适用范围\n\n\n## 问题现象\n\n\n## 处理步骤\n\n1. \n\n## 验证方式\n\n\n## 何时转人工\n'} /></label>
+      <label>文档标题<input name="title" disabled={saving} autoFocus required minLength={2} maxLength={100} defaultValue={value?.title} placeholder="例如：测试环境发布失败的处理方法" /></label>
+      <label>内容摘要<textarea name="summary" disabled={saving} required minLength={5} maxLength={250} rows={2} defaultValue={value?.summary} placeholder="说明它能解决什么问题、适用于哪些情况。" /></label>
+      <div className="form-row"><label>分类<input name="category" disabled={saving} required minLength={2} maxLength={30} list="categories" defaultValue={value?.category ?? '问题排查'} /><datalist id="categories">{categories.map(category => <option key={category} value={category} />)}</datalist></label>
+        <label>状态<select name="status" disabled={saving} aria-label="文档状态" defaultValue={value?.status ?? 'published'}>{Object.entries(statusNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
+      <label>标签<span className="field-hint">用逗号分隔，最多 8 个</span><input name="tags" disabled={saving} maxLength={250} defaultValue={value?.tags.join('，')} placeholder="发布，权限，排查" /></label>
+      <label>正文<span className="field-hint">支持 Markdown，至少 20 字</span><textarea className="markdown-input" name="content" disabled={saving} required minLength={20} maxLength={100000} rows={10} defaultValue={value?.content ?? '## 适用范围\n\n\n## 问题现象\n\n\n## 处理步骤\n\n1. \n\n## 验证方式\n\n\n## 何时转人工\n'} /></label>
       {error && <div className="error-box" role="alert">{error}</div>}
       <div className="dialog-footer"><span>保存到本地知识库</span><button className="button secondary" type="button" disabled={saving} onClick={onClose}>取消</button><button className="button primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={16} /> : <Check size={16} />}{saving ? '正在保存' : '保存文档'}</button></div>
     </form>
@@ -147,7 +150,7 @@ export default function App() {
       <div className="sidebar-bottom"><CircleHelp size={16}/><span>演示资料均为虚构</span></div>
     </aside>
     <div className="main-shell"><header className="topbar"><div className="breadcrumb">工作台<ChevronRight size={13}/><strong>{page === 'knowledge' ? '知识文档' : page === 'retrieval' ? '检索验证' : page === 'evaluation' ? '检索评测' : page === 'feedback' ? '反馈记录' : '本周学习'}</strong></div><div className="connection"><span className={online ? 'dot online' : 'dot'}/>{online === null ? '正在连接' : online ? '本地服务已连接' : '服务未连接'}<span className="avatar">李</span></div></header>
-      <main>{page === 'feedback' ? <FeedbackInbox onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'evaluation' ? <Evaluation report={evaluationReport} onReport={setEvaluationReport} onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'learning' ? <Learning/> : page === 'retrieval' ? <Retrieval categories={stats?.categories.map(c => c.name) ?? []} onOpen={id => { setPage('knowledge'); select(id) }}/> : <>
+      <main><div hidden={page !== 'retrieval'}><Retrieval active={page === 'retrieval'} categories={stats?.categories.map(c => c.name) ?? []} onOpen={id => { setPage('knowledge'); select(id) }}/></div>{page === 'feedback' ? <FeedbackInbox onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'evaluation' ? <Evaluation report={evaluationReport} onReport={setEvaluationReport} onOpen={id => { setPage('knowledge'); select(id) }}/> : page === 'learning' ? <Learning/> : page === 'retrieval' ? null : <>
         <section className="page-heading"><div><div className="eyebrow">YOUR TEAM’S KNOWLEDGE, ORGANIZED</div><h1>把解决过的问题，留在这里。</h1><p>整理流程、记录排查，让每一份经验都能被再次找到。</p></div><button className="button primary" onClick={() => setEditor({ value: null })}><Plus size={17}/>新建文档</button></section>
         <section className="overview" aria-label="知识库统计"><div><span className="stat-icon blue"><FileText size={20}/></span><div><span>知识文档</span><strong>{stats?.total ?? '—'}<small>篇</small></strong></div></div><div><span className="stat-icon green"><Check size={20}/></span><div><span>已发布</span><strong>{stats?.published ?? '—'}<small>篇</small></strong></div></div><div><span className="stat-icon amber"><FolderOpen size={20}/></span><div><span>知识分类</span><strong>{stats?.categories.length ?? '—'}<small>类</small></strong></div></div><div className="overview-note"><span className="pill">第二周</span><p>知识检索已接入<br/><small>从“检索验证”查找依据</small></p></div></section>
         <div className="library-heading"><h2>知识文档<span>{loading ? '加载中' : `${items.length} 篇`}</span></h2><span className="subtle">文档修改后会自动保存新版本</span></div>
@@ -156,7 +159,7 @@ export default function App() {
           <section className="document-list" aria-label="文档列表" aria-busy={loading}>
             {loading ? <div className="list-message"><LoaderCircle className="spin" size={22}/>正在读取知识文档…</div> : listError ? <div className="list-message" role="alert"><CircleHelp size={25}/><p>{listError}</p><button className="button secondary" onClick={() => setRefresh(value => value + 1)}>重新连接</button></div> : !items.length ? <div className="list-message"><Search size={27}/><h3>这里还没有匹配的文档</h3><p>{isFiltered ? '试试其他关键词，或清除筛选。' : '先写下一个解决过的问题。'}</p><button className="button secondary" onClick={() => isFiltered ? (setQuery(''), setCategory(''), setStatus('')) : setEditor({ value: null })}>{isFiltered ? '清除筛选' : '新建文档'}</button></div> : items.map(item => <button key={item.id} className={`document-card ${selected === item.id ? 'selected' : ''}`} onClick={() => select(item.id)} aria-pressed={selected === item.id}><span className="document-icon"><FileText size={19}/></span><div className="document-info"><div className="document-title"><h3>{item.title}</h3><span className={`status status-${item.status}`}>{statusNames[item.status]}</span></div><p>{item.summary}</p><div className="document-meta"><span>{item.category}</span><span className="meta-divider"/><span>v{item.version}</span><span className="meta-divider"/><span>{date(item.updated_at)} 更新</span>{item.tags.slice(0, 2).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div></div><ChevronRight className="card-arrow" size={16}/></button>)}
           </section>
-          {selected ? <section className="reader" aria-label="文档详情"><div className="reader-top"><button className="text-link" onClick={() => select('')}><ArrowLeft size={15}/>返回列表</button><button className="button small secondary" disabled={!document || detailLoading} onClick={() => document && setEditor({ value: document })}><Pencil size={14}/>编辑</button></div>{detailLoading ? <div className="list-message"><LoaderCircle className="spin"/>正在打开文档…</div> : detailError ? <div className="list-message" role="alert"><p>{detailError}</p><button className="button secondary" onClick={() => setRefresh(value => value + 1)}>重试</button></div> : document && <><div className="reader-title"><span className="pill">{document.category}</span><h2>{document.title}</h2><p>{document.source} · v{document.version} · {date(document.updated_at)} 更新</p><span className={`status status-${document.status}`}>{statusNames[document.status]}</span></div><article className="markdown"><ReactMarkdown components={{ a: ({ href, children }) => <a href={href} target={href?.startsWith('#') ? undefined : '_blank'} rel="noreferrer">{children}</a> }}>{document.content}</ReactMarkdown></article></>}</section> : <aside className="welcome-panel"><span className="welcome-symbol"><BookOpen size={32}/></span><span className="eyebrow">GOOD KNOWLEDGE STARTS HERE</span><h2>一份清楚的文档，<br/>少一次重复的提问。</h2><p>点击左侧文档，查看问题现象、处理步骤和验证方式。</p><div className="welcome-checks"><span><Check size={15}/>保留适用范围</span><span><Check size={15}/>写明处理步骤</span><span><Check size={15}/>给出验证方法</span></div><button className="text-link" onClick={() => setPage('learning')}>看看这周要学什么 <ArrowUpRight size={15}/></button></aside>}
+          {selected ? <section className="reader" aria-label="文档详情"><div className="reader-top"><button className="text-link" onClick={() => select('')}><ArrowLeft size={15}/>返回列表</button><button className="button small secondary" disabled={!document || detailLoading} onClick={() => document && setEditor({ value: document })}><Pencil size={14}/>编辑</button></div>{detailLoading ? <div className="list-message"><LoaderCircle className="spin"/>正在打开文档…</div> : detailError ? <div className="list-message" role="alert"><p>{detailError}</p><button className="button secondary" onClick={() => setRefresh(value => value + 1)}>重试</button></div> : document && <><div className="reader-title"><span className="pill">{document.category}</span><h2>{document.title}</h2><p>{document.source} · v{document.version} · {date(document.updated_at)} 更新</p><span className={`status status-${document.status}`}>{statusNames[document.status]}</span></div><DocumentMarkdown documentId={document.id} content={document.content}/></>}</section> : <aside className="welcome-panel"><span className="welcome-symbol"><BookOpen size={32}/></span><span className="eyebrow">GOOD KNOWLEDGE STARTS HERE</span><h2>一份清楚的文档，<br/>少一次重复的提问。</h2><p>点击左侧文档，查看问题现象、处理步骤和验证方式。</p><div className="welcome-checks"><span><Check size={15}/>保留适用范围</span><span><Check size={15}/>写明处理步骤</span><span><Check size={15}/>给出验证方法</span></div><button className="text-link" onClick={() => setPage('learning')}>看看这周要学什么 <ArrowUpRight size={15}/></button></aside>}
         </div>
         <footer className="page-footer"><span>知序 · 研发平台知识助手</span><span>当前列表为关键词搜索 · 自然语言查找请前往“检索验证”</span></footer>
       </>}</main>

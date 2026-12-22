@@ -14,7 +14,7 @@ type Hit = { id: string; document_id: string; title: string; category: string; v
   vector_rank?: number | null; keyword_rank?: number | null }
 type Result = { query: string; items: Hit[]; model: string; elapsed_ms: number; notice: string; mode: SearchMode; search_id: string }
 
-export function Retrieval({ categories, onOpen }: { categories: string[]; onOpen: (id: string) => void }) {
+export function Retrieval({ active, categories, onOpen }: { active: boolean; categories: string[]; onOpen: (id: string) => void }) {
   const [status, setStatus] = useState<IndexStatus | null>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
@@ -28,17 +28,19 @@ export function Retrieval({ categories, onOpen }: { categories: string[]; onOpen
   const [poll, setPoll] = useState(0)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => {
+    if (!active) return
     const abort = new AbortController()
     async function load() {
       try {
         const value = await request<IndexStatus>('/retrieval/status', { signal: abort.signal })
+        if (abort.signal.aborted) return
         setStatus(value); setStatusError(''); setIndexing(value.state === 'building')
       } catch (e) { if (!abort.signal.aborted) setStatusError(e instanceof Error ? e.message : '无法读取索引状态') }
     }
     void load()
     const timer = setInterval(() => void load(), 2000)
     return () => { abort.abort(); clearInterval(timer) }
-  }, [poll])
+  }, [poll, active])
   useEffect(() => () => controller.current?.abort(), [])
   async function build() {
     setError(''); setIndexing(true); setResult(null)

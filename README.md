@@ -98,6 +98,16 @@ pnpm dev
 
 它运行后端行为测试、TypeScript 检查与前端构建。测试使用临时数据库，不改页面数据；未设置 TEST_DATABASE_URL 时跳过真实 PostgreSQL 集成测试，GitHub CI 使用 pgvector PostgreSQL 服务执行该测试。
 
+页面回归检查（使用模拟接口，不修改本地知识库）：
+
+```bash
+cd frontend
+pnpm exec playwright install chromium  # 首次运行安装测试浏览器
+pnpm test:ui
+```
+
+覆盖保存期间的表单保护、保存失败后的重试、查看原文后保留检索与反馈，以及 Markdown 小节和跨文档跳转。GitHub CI 同样执行这些检查。
+
 手动验收：
 
 1. 打开页面，初始应有 10 篇文档、4 个分类。

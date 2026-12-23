@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .answer import build_answer
 from .chunking import chunk_document
 from .keyword import keyword_search
 from .store import now
@@ -184,7 +185,9 @@ class Investigation:
                              'evidence_ids': [*timeout, states[0]['id']]})
         if not findings:
             findings.append({'title': '现有证据不足以归纳故障', 'detail': '请核对请求编号、环境、服务和日志内容，再对照知识库候选片段。', 'evidence_ids': []})
-        return {'id': str(uuid4()), 'generated_at': now(), 'mode': 'local_demo',
+        context = {'environment': value.environment, 'service': value.service, 'request_id': request_id}
+        answer = build_answer(context, logs, knowledge, api)
+        return {'answer': answer, 'id': str(uuid4()), 'generated_at': now(), 'mode': 'local_demo',
                 'question': redact(value.question), 'context': {'environment': value.environment,
                 'service': value.service, 'request_id': request_id}, 'candidate_request_ids': ids,
                 'knowledge': knowledge, 'logs': logs, 'api': api, 'findings': findings, 'warnings': warnings,

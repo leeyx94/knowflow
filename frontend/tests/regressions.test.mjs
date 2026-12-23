@@ -89,6 +89,7 @@ async function fixture(options = {}) {
           return route.fulfill({ status: 503, json: { detail: '模拟排查失败，请重试。' } })
         }
         value = {
+          answer: { method: 'evidence_rules_v1', status: 'answered', confirmed: [{text: '模拟记录显示成功，不能因504重复发布。', evidence_ids: ['L1','A1']}], unknowns: ['尚不能确认上游根因。'], next_steps: [{text: '核对知识中的重试边界。', evidence_ids: ['K1']}], questions: [], notice: '规则与知识原文摘录。' },
           id: 'report-1', generated_at: document.created_at, question: submitted.question,
           context: { environment: submitted.environment, service: submitted.service, request_id: submitted.request_id },
           candidate_request_ids: ['req-demo-timeout'], warnings: [], next_steps: ['核对业务状态，避免重复提交。'],
@@ -247,6 +248,10 @@ test('combined investigation preserves its report across source navigation and e
     await p.getByRole('heading', { name: f.document.title, level: 2, exact: true }).waitFor()
     await p.getByRole('button', { name: '联合排查', exact: true }).click()
     await report.waitFor()
+    const answer = p.getByRole('region', {name:'带引用的排查回答',exact:true})
+    assert.equal(await answer.isVisible(), true)
+    await answer.getByRole('button', {name:'回答引用 K1',exact:true}).click()
+    await p.waitForFunction(() => window.sectionScrolls.includes('investigation-report-1-K1'))
     assert.equal(f.calls.investigations.length, 1)
     assert.equal(await p.getByLabel('请求编号', { exact: true }).inputValue(), 'req-demo-timeout')
     const downloading = p.waitForEvent('download')
@@ -254,6 +259,7 @@ test('combined investigation preserves its report across source navigation and e
     const saved = await downloading
     const json = JSON.parse(await readFile(await saved.path(), 'utf8'))
     assert.equal(json.api.items[0].data.state, 'succeeded')
+    assert.equal(json.answer.status, 'answered')
     assert.deepEqual(json.findings[0].evidence_ids, ['L1', 'A1', 'K1'])
     await p.getByLabel('排查问题', { exact: true }).fill('修改后的问题需要重新排查吗？')
     assert.equal(await p.getByText('输入已修改，下方仍是上一次结果；请重新排查以更新报告。').isVisible(), true)
